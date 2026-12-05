@@ -187,7 +187,7 @@ details li{margin:4px 0}
       <li><b>Temperatur:</b> unter 4 °C abends keine Wanderung, ab etwa 5 °C beginnt sie, ab 8–10 °C volle Aktivität.</li>
       <li><b>Feuchte:</b> Regen am Abend zählt voll, hohe Luftfeuchte (≥ 85 %) fast voll, unter 70 % deutlich weniger.</li>
       <li><b>Frost:</b> fällt die Nacht unter 1 °C, bricht die Wanderung meist früh ab (Abschlag 40 %).</li>
-      <li><b>Erste warme Nacht:</b> nach mindestens zwei kalten Nächten (Abend unter 4 °C) gibt es einen Bonus, weil dann oft viele Tiere gleichzeitig loslaufen.</li>
+      <li><b>Erste warme Nacht:</b> nach zwei kalten Nächten gibt es einen Bonus von bis zu 25 %, weil dann oft viele Tiere gleichzeitig loslaufen. Voll gilt er, wenn beide Nächte am Abend unter 3 °C lagen, ab 5 °C entfällt er, dazwischen anteilig.</li>
       <li><b>Bodentemperatur-Korrektur:</b> Der Wert wird auf alle vorhergesagten Temperaturen (Abend, Minimum, Boden) addiert, bevor gerechnet wird. So lässt sich ausgleichen, dass es vor Ort, etwa in einer feuchten Senke oder am Waldrand, kälter oder wärmer ist als im Modellgitter. Am besten an ein paar Abenden vor Ort die Bodentemperatur messen, mit der Spalte „Boden“ (ohne Korrektur) vergleichen und die mittlere Differenz in ganzen Grad eintragen.</li>
       <li><b>Saison:</b> Hauptzeit Ende Februar bis Mitte April (im Münchner Osten meist März). Außerhalb davon wird stark abgeschwächt.</li>
     </ul>
@@ -269,10 +269,13 @@ function nights(h,dT=0,sunsets=[]){
   }
   out.forEach((n,k)=>{
     const prev=out.slice(Math.max(0,k-2),k);
-    n.firstWarm=prev.length===2&&prev.every(p=>p.eve<4)&&n.eve>=5;
+    // Bonus „erste milde Nacht“: voll, wenn beide Vornächte unter 3 °C lagen, ab 5 °C keiner, dazwischen anteilig.
+    // Weich statt harter Grenze, damit eine wärmere Korrektur die Punktzahl nie senkt.
+    n.bonus=prev.length===2&&n.eve>=5?clamp((5-Math.max(prev[0].eve,prev[1].eve))/2,0,1):0;
+    n.firstWarm=n.bonus>0;
     let w=tempScore(n.eve)*moistScore(n.rain,n.hum);
     if(n.tmin<1)w*=.6;
-    if(n.firstWarm)w=Math.min(1,w*1.25);
+    if(n.bonus)w=Math.min(1,w*(1+.25*n.bonus));
     n.weather=Math.round(w*100);
     n.season=seasonFactor(n.m,n.d);
   });
