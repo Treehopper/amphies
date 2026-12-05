@@ -44,18 +44,11 @@ form.loc .step input{width:3.2em;border:0;border-radius:0;text-align:center;padd
 .step button:hover{background:color-mix(in srgb,var(--ink) 8%,transparent)}
 .soilhint{flex-basis:100%;font-size:13px;color:var(--mute);margin:2px 0 0;max-width:46em}
 </style>
-<header class="band top">
+<header class="band top" style="padding-bottom:16px">
   <div>
     <h1>Krötenwanderung Waldtrudering</h1>
     <p class="sub">Vorhersage für die Erdkröte, Nacht für Nacht, aus Open-Meteo (DWD ICON)</p>
   </div>
-  <form class="loc" id="loc">
-    <label>Breite<input id="lat" inputmode="decimal" value="48.1018"></label>
-    <label>Länge<input id="lon" inputmode="decimal" value="11.7007"></label>
-    <div class="dtw"><label for="dt">Temp.-Korrektur °C</label>
-      <div class="step"><button type="button" id="dtDown" aria-label="Korrektur um 1 °C senken">−</button><input id="dt" inputmode="numeric" maxlength="2" value="0" aria-describedby="soilHint"><button type="button" id="dtUp" aria-label="Korrektur um 1 °C erhöhen">+</button></div></div>
-    <p class="soilhint" id="soilHint">Tipp: Entscheidend ist die Temperatur am Boden, und die weicht vor Ort oft vom Modell ab. Abends vor Ort am Boden messen und die Differenz zur Modell-Bodentemperatur als Korrektur eintragen.</p>
-  </form>
 </header>
 
 <style>
@@ -85,12 +78,11 @@ form.loc .step input{width:3.2em;border:0;border-radius:0;text-align:center;padd
 .bar[aria-pressed=true] span{color:var(--ink);font-weight:600}
 .leg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mute);margin-top:12px}
 .leg b{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
-.status{color:var(--mute);font-size:14px;min-height:1.5em}
+.status{color:var(--mute);font-size:14px;min-height:1.5em;margin:0}
 @media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr)}.bar span{font-size:10px}}
 @media(max-width:600px){.sign svg{width:92px;height:80px}}
 </style>
 <section class="band" style="padding-top:0">
-  <p class="status" id="status" role="status">Lade Wetterdaten …</p>
   <div class="hero">
     <div class="sign">
       <svg viewBox="0 0 110 96" id="hIcon" role="img" aria-label=""></svg>
@@ -111,6 +103,18 @@ form.loc .step input{width:3.2em;border:0;border-radius:0;text-align:center;padd
       </div>
     </div>
   </div>
+  <p class="status" id="status" role="status" style="margin-top:12px">Lade Wetterdaten …</p>
+</section>
+
+<section class="band" style="padding-top:0">
+  <h2 class="t" style="font-size:22px">Ort und Korrektur</h2>
+  <form class="loc" id="loc">
+    <label>Breite<input id="lat" inputmode="decimal" value="48.1018"></label>
+    <label>Länge<input id="lon" inputmode="decimal" value="11.7007"></label>
+    <div class="dtw"><label for="dt">Temp.-Korrektur °C</label>
+      <div class="step"><button type="button" id="dtDown" aria-label="Korrektur um 1 °C senken">−</button><input id="dt" inputmode="numeric" maxlength="2" value="0" aria-describedby="soilHint"><button type="button" id="dtUp" aria-label="Korrektur um 1 °C erhöhen">+</button></div></div>
+    <p class="soilhint" id="soilHint">Tipp: Entscheidend ist die Temperatur am Boden, und die weicht vor Ort oft vom Modell ab. Abends vor Ort am Boden messen und die Differenz zur Modell-Bodentemperatur als Korrektur eintragen.</p>
+  </form>
 </section>
 
 <style>
