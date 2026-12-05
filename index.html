@@ -77,6 +77,13 @@ form.loc .step input{width:3.2em;border:0;border-radius:0;text-align:center;padd
 .bar{display:flex;flex-direction:column;justify-content:flex-end;height:100%;cursor:pointer;border:0;background:none;padding:0;color:var(--ink)}
 .bar i{display:block;border-radius:4px 4px 0 0;min-height:3px}
 .bar span{font-size:11px;color:var(--mute);text-align:center;margin-top:4px;white-space:nowrap;overflow:hidden}
+.bar small{display:block;height:14px;font-size:10px;color:var(--mute);text-align:center;white-space:nowrap;overflow:visible;line-height:14px}
+.bar small span{display:inline;font-size:inherit;color:inherit;margin:0}.bar small .sh{display:none}
+@media(max-width:600px){.bar small .lg{display:none}.bar small .sh{display:inline}}
+.bar.today small{color:var(--ink);font-weight:600}
+.bar.past i{opacity:.4}
+.bar.past{margin-right:6px;position:relative}
+.bar.past::after{content:"";position:absolute;right:-6px;top:10%;bottom:30px;border-right:1px dashed var(--line)}
 .bar[aria-pressed=true] span{color:var(--ink);font-weight:600}
 .leg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mute);margin-top:12px}
 .leg b{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
@@ -126,6 +133,7 @@ table{width:100%;border-collapse:collapse;background:var(--card);border-radius:1
 th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
 th{font-size:13px;color:var(--mute);font-weight:500}
 th:first-child,td:first-child{text-align:left}
+tr.past td{color:var(--mute)}
 tr.sel td{background:color-mix(in srgb,var(--toad) 14%,transparent)}
 .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
 .scroll{overflow-x:auto}
@@ -137,8 +145,7 @@ h2.t{font-size:28px;margin-bottom:12px}
     <thead><tr><th>Nacht</th><th>Abend °C</th><th>Min. °C</th><th>Regen mm</th><th>Feuchte %</th><th>Boden °C</th><th>Wetter</th><th>Prognose</th></tr></thead>
     <tbody id="rows"></tbody>
   </table></div>
-  <p class="why" id="yest"></p>
-  <p class="why">Abend = Mittel 19–22 Uhr, Min. und Regen über 18–2 Uhr. „Wetter“ ist die Eignung ohne Jahreszeit, „Prognose“ mit Saisonfaktor.</p>
+  <p class="why">Abend = Durchschnitt von 19 bis 22 Uhr. Min. = tiefste Temperatur, Regen = Regenmenge insgesamt, beide von 18 bis 2 Uhr nachts. Die erste, blasse Zeile ist die vergangene Nacht zum Vergleich. „Wetter“ ist die Eignung ohne Jahreszeit, „Prognose“ mit Saisonfaktor.</p>
 </section>
 
 <style>
@@ -247,15 +254,17 @@ const ACT=["Entwarnung: kaum Kröten unterwegs, keine besondere Vorsicht nötig.
   "Wenig los. Einzelne Tiere sind möglich, an den Laichgewässern aufmerksam fahren.",
   "Vorsicht: Kröten unterwegs. Langsam fahren und auf die Straße achten.",
   "Achtung, starke Wanderung! Am Waldrand und an Teichen nur im Schritttempo fahren, viele Kröten auf der Straße."];
-let data=[],sel=0,yest=null,raw=null,stamp="";
+let data=[],view=[],tIdx=0,sel=-1,yest=null,raw=null,stamp="";
 const getDT=()=>{const v=parseInt(String($("dt").value).replace("−","-"),10);return Number.isFinite(v)?clamp(v,-9,9):0};
 const SOILTXT="Tipp: Entscheidend ist die Temperatur am Boden, und die weicht vor Ort oft vom Modell ab. Abends vor Ort am Boden messen und die Differenz zur Modell-Bodentemperatur als Korrektur eintragen.";
 function compute(){
   if(!raw)return;
   const dT=getDT(),all=nights(raw,dT);
   const now=new Date(),ds=x=>`${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,"0")}-${String(x.getDate()).padStart(2,"0")}`;
-  data=all.filter(n=>n.date>=ds(now));sel=Math.min(sel,Math.max(0,data.length-1));
+  data=all.filter(n=>n.date>=ds(now));
   yest=all.find(n=>n.date===ds(new Date(now.getFullYear(),now.getMonth(),now.getDate()-1)))||null;
+  view=yest?[yest,...data]:data.slice();tIdx=yest?1:0;
+  if(sel<0||sel>=view.length)sel=tIdx;
   const t0=data[0],ms=t0&&Number.isFinite(t0.soil)?t0.soil-dT:NaN;
   $("soilHint").textContent=SOILTXT+(Number.isFinite(ms)?` Modell-Boden heute Abend (19–22 Uhr): ${fmt(ms)} °C.`:"");
   $("status").textContent=stamp+(dT?` · Temperatur korrigiert um ${dT>0?"+":"−"}${Math.abs(dT)} °C`:"");
@@ -265,15 +274,13 @@ const score=n=>Math.round(n.weather*n.season);
 
 function render(){
   if(!data.length)return;
-  $("bars").innerHTML=data.map((n,i)=>{const s=score(n);
-    return `<button class="bar" data-i="${i}" aria-pressed="${i===sel}" title="${lab(n)}: ${s}"><i style="height:${Math.max(2,s)}%;background:${col(level(s))}"></i><span>${i===0?"heute":lab(n).split(" ")[0]}</span></button>`}).join("");
-  $("rows").innerHTML=data.map((n,i)=>{const s=score(n);
-    return `<tr class="${i===sel?"sel":""}"><td>${i===0?"Heute":lab(n)}</td><td>${fmt(n.eve)}</td><td>${fmt(n.tmin)}</td><td>${fmt(n.rain)}</td><td>${fmt(n.hum,0)}</td><td>${fmt(n.soil)}</td><td>${n.weather}</td><td><span class="dot" style="background:${col(level(s))}"></span>${s}</td></tr>`}).join("");
-  if(yest){const ys=score(yest);
-    $("yest").innerHTML=`<span class="dot" style="background:${col(level(ys))}"></span>Zum Vergleich, letzte Nacht (${lab(yest)}): <b>${ys} / 100</b>, ${LV[level(ys)]} · Abend ${fmt(yest.eve)} °C, Min. ${fmt(yest.tmin)} °C, Regen ${fmt(yest.rain)} mm, Feuchte ${fmt(yest.hum,0)} %`;
-  }else $("yest").textContent="";
-  const n=data[sel],s=score(n);
-  $("hDate").textContent=sel===0?"Heute Nacht":"Nacht ab "+lab(n);
+  const tag=i=>i===tIdx?"heute":(yest&&i===0)?"gestern":"";
+  $("bars").innerHTML=view.map((n,i)=>{const s=score(n),cls=i===tIdx?"today":(yest&&i===0)?"past":"";
+    return `<button class="bar ${cls}" data-i="${i}" aria-pressed="${i===sel}" title="${tag(i)||lab(n)}: ${s}"><i style="height:${Math.max(2,s)}%;background:${col(level(s))}"></i><span>${lab(n).split(" ")[0]}</span><small>${tag(i)==="gestern"?'<span class="lg">gestern</span><span class="sh">gest.</span>':tag(i)}</small></button>`}).join("");
+  $("rows").innerHTML=view.map((n,i)=>{const s=score(n),cls=[i===sel?"sel":"",(yest&&i===0)?"past":""].join(" ");
+    return `<tr class="${cls}"><td>${i===tIdx?"Heute":(yest&&i===0)?"Gestern":lab(n)}</td><td>${fmt(n.eve)}</td><td>${fmt(n.tmin)}</td><td>${fmt(n.rain)}</td><td>${fmt(n.hum,0)}</td><td>${fmt(n.soil)}</td><td>${n.weather}</td><td><span class="dot" style="background:${col(level(s))}"></span>${s}</td></tr>`}).join("");
+  const n=view[sel],s=score(n);
+  $("hDate").textContent=sel===tIdx?"Heute Nacht":(yest&&sel===0)?"Letzte Nacht ("+lab(n)+")":"Nacht ab "+lab(n);
   $("hScore").textContent=s+" / 100";
   $("hScore").style.color=level(s)?col(level(s)):"";
   const L=level(s);$("hLvl").textContent=LV[L];
@@ -295,7 +302,7 @@ async function load(){
   try{
     const r=await fetch(u);if(!r.ok)throw new Error("HTTP "+r.status);
     const j=await r.json();
-    raw=j.hourly;sel=0;lastLoc=locKey();loadedAt=Date.now();
+    raw=j.hourly;sel=-1;lastLoc=locKey();loadedAt=Date.now();
     stamp=`Stand ${new Date().toLocaleString("de-DE",{dateStyle:"short",timeStyle:"short"})} · ${fmt(lat,3)}, ${fmt(lon,3)} · Daten: Open-Meteo.com (CC BY 4.0)`;
     compute();
   }catch(e){$("status").textContent="Wetterdaten nicht erreichbar ("+e.message+"). In App-Vorschauen sind Netzabrufe oft gesperrt: Seite im Browser über http(s) oder als lokale Datei am Rechner öffnen.";}
