@@ -7,8 +7,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-/* VOICE: ruhig, praktisch, für Leute am Krötenzaun
-   IDEA: Warnschild + Zaunprotokoll – jede Nacht ein Balken
+/* VOICE: ruhig, praktisch, für Leute, die Kröten schützen
+   IDEA: Warnschild + Nachtprotokoll – jede Nacht ein Balken
    PICTURE: großes Ergebnis für heute Nacht + 14-Nächte-Balkenleiste
    COLOUR/TYPE: nasser Asphalt, Krötenocker, Schild-Rot; Barlow Condensed + Inter
    LAYOUT: Ergebnis oben, Leiste darunter, Tabelle, Methodik */
@@ -55,7 +55,7 @@ form.loc .step input{width:3.2em;border:0;border-radius:0;text-align:center;padd
     <div class="dtw"><label for="dt">Temp.-Korrektur °C</label>
       <div class="step"><button type="button" id="dtDown" aria-label="Korrektur um 1 °C senken">−</button><input id="dt" inputmode="numeric" maxlength="2" value="0" aria-describedby="soilHint"><button type="button" id="dtUp" aria-label="Korrektur um 1 °C erhöhen">+</button></div></div>
     <button class="btn" type="submit">Aktualisieren</button>
-    <p class="soilhint" id="soilHint">Tipp: Entscheidend ist die Temperatur am Boden, und die weicht am Zaun oft vom Modell ab. Abends am Zaun am Boden messen und die Differenz zur Modell-Bodentemperatur als Korrektur eintragen.</p>
+    <p class="soilhint" id="soilHint">Tipp: Entscheidend ist die Temperatur am Boden, und die weicht vor Ort oft vom Modell ab. Abends vor Ort am Boden messen und die Differenz zur Modell-Bodentemperatur als Korrektur eintragen.</p>
   </form>
 </header>
 
@@ -142,10 +142,10 @@ details li{margin:4px 0}
       <li><b>Feuchte:</b> Regen am Abend zählt voll, hohe Luftfeuchte (≥ 85 %) fast voll, unter 70 % deutlich weniger.</li>
       <li><b>Frost:</b> fällt die Nacht unter 1 °C, bricht die Wanderung meist früh ab (Abschlag 40 %).</li>
       <li><b>Erste warme Nacht:</b> nach mindestens zwei kalten Nächten (Abend unter 4 °C) gibt es einen Bonus, weil dann oft viele Tiere gleichzeitig loslaufen.</li>
-      <li><b>Temperatur-Korrektur:</b> Der Wert wird auf alle vorhergesagten Temperaturen (Abend, Minimum, Boden) addiert, bevor gerechnet wird. So lässt sich ausgleichen, dass es am Zaun, etwa in einer feuchten Senke oder am Waldrand, kälter oder wärmer ist als im Modellgitter. Am besten an ein paar Abenden am Zaun die Bodentemperatur messen, mit der Spalte „Boden“ (ohne Korrektur) vergleichen und die mittlere Differenz in ganzen Grad eintragen.</li>
+      <li><b>Temperatur-Korrektur:</b> Der Wert wird auf alle vorhergesagten Temperaturen (Abend, Minimum, Boden) addiert, bevor gerechnet wird. So lässt sich ausgleichen, dass es vor Ort, etwa in einer feuchten Senke oder am Waldrand, kälter oder wärmer ist als im Modellgitter. Am besten an ein paar Abenden vor Ort die Bodentemperatur messen, mit der Spalte „Boden“ (ohne Korrektur) vergleichen und die mittlere Differenz in ganzen Grad eintragen.</li>
       <li><b>Saison:</b> Hauptzeit Ende Februar bis Mitte April (im Münchner Osten meist März). Außerhalb davon wird stark abgeschwächt.</li>
     </ul>
-    <p class="why">Faustregeln nach NABU und Deutscher Wildtier Stiftung, nicht kalibriert. Wenn du Zählungen vom Zaun hast, lassen sich die Schwellen daran anpassen.</p>
+    <p class="why">Faustregeln nach NABU und Deutscher Wildtier Stiftung, nicht kalibriert. Wenn du eigene Zählungen hast, lassen sich die Schwellen daran anpassen.</p>
   </details>
 </section>
 
@@ -210,11 +210,11 @@ const ICON=[
   `<path d="M55 6 L104 90 H6 Z" fill="var(--l3)" stroke="var(--l3)" stroke-width="9" stroke-linejoin="round"/><rect x="49" y="28" width="12" height="36" rx="5" fill="#fff"/><circle cx="55" cy="76" r="7" fill="#fff"/>`];
 const ACT=["Entwarnung: kaum Kröten unterwegs, keine besondere Vorsicht nötig.",
   "Wenig los. Einzelne Tiere sind möglich, an den Laichgewässern aufmerksam fahren.",
-  "Vorsicht: Kröten unterwegs. Langsam fahren und Eimer am Zaun kontrollieren.",
-  "Achtung, starke Wanderung! Zaun und Eimer abends und morgens leeren, Straße am Teich nur im Schritttempo."];
+  "Vorsicht: Kröten unterwegs. Langsam fahren und auf die Straße achten.",
+  "Achtung, starke Wanderung! Am Waldrand und an Teichen nur im Schritttempo fahren, viele Kröten auf der Straße."];
 let data=[],sel=0,yest=null,raw=null,stamp="";
 const getDT=()=>{const v=parseInt(String($("dt").value).replace("−","-"),10);return Number.isFinite(v)?clamp(v,-9,9):0};
-const SOILTXT="Tipp: Entscheidend ist die Temperatur am Boden, und die weicht am Zaun oft vom Modell ab. Abends am Zaun am Boden messen und die Differenz zur Modell-Bodentemperatur als Korrektur eintragen.";
+const SOILTXT="Tipp: Entscheidend ist die Temperatur am Boden, und die weicht vor Ort oft vom Modell ab. Abends vor Ort am Boden messen und die Differenz zur Modell-Bodentemperatur als Korrektur eintragen.";
 function compute(){
   if(!raw)return;
   const dT=getDT(),all=nights(raw,dT);

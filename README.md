@@ -2,7 +2,7 @@
 
 A single-page forecast of common toad (*Bufo bufo*) migration nights for Waldtrudering in eastern Munich (around Am Eulenhorst), using live weather data from [Open-Meteo](https://open-meteo.com/). The page is in German.
 
-It scores each of the next 14 nights from 0 to 100, based on evening temperature, rain, humidity, night frost and the time of year, so volunteers at toad fences know which nights to expect heavy traffic.
+It scores each of the next 14 nights from 0 to 100, based on evening temperature, rain, humidity, night frost and the time of year, so people know on which nights many toads will be on the move.
 
 ## Use it
 
@@ -10,7 +10,7 @@ Open the GitHub Pages site: <https://www.hohenegger.eu/toadz/>
 
 The default location is Am Eulenhorst, Waldtrudering (48.1018 N, 11.7007 E). You can enter other coordinates on the page, and your browser remembers them.
 
-Ground temperature at a toad fence can differ a lot from the forecast grid: a damp hollow or forest edge is often colder, a sheltered slope warmer. The **Temp.-Korrektur** field (whole degrees from −9 to +9, with − and + buttons) adds a fixed offset to every forecast temperature (evening, night minimum, soil) before scoring. To set it, measure the ground temperature at the fence on a few evenings and compare it with the model soil temperature, which the page shows next to the field. The browser remembers the value.
+Ground temperature on site can differ a lot from the forecast grid: a damp hollow or forest edge is often colder, a sheltered slope warmer. The **Temp.-Korrektur** field (whole degrees from −9 to +9, with − and + buttons) adds a fixed offset to every forecast temperature (evening, night minimum, soil) before scoring. To set it, measure the ground temperature on site on a few evenings and compare it with the model soil temperature, which the page shows next to the field. The browser remembers the value.
 
 ## How it works
 
@@ -32,7 +32,7 @@ For each night, the evening window is 19–22 h and the night window is 18–02 
 
 Levels: 0–14 *kaum* (barely any), 15–39 *gering* (low), 40–69 *mittel* (moderate), 70–100 *stark* (strong).
 
-The thresholds are rules of thumb from NABU and Deutsche Wildtier Stiftung and are **not calibrated**. Count data from local toad fences would be the best way to tune them. Contributions are welcome.
+The thresholds are rules of thumb from NABU and Deutsche Wildtier Stiftung and are **not calibrated**. Local toad counts would be the best way to tune them. Contributions are welcome.
 
 ## Deploy your own
 
