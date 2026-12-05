@@ -1,0 +1,52 @@
+# Krötenwanderung Haar – Toad Migration Forecast
+
+A single-page forecast of common toad (*Bufo bufo*) migration nights for Haar (near Munich), using live weather data from [Open-Meteo](https://open-meteo.com/). The page is in German.
+
+It scores each of the next 14 nights from 0 to 100, based on evening temperature, rain, humidity, night frost and the time of year, so volunteers at toad fences know which nights to expect heavy traffic.
+
+## Use it
+
+Open the GitHub Pages site: <https://treehopper.github.io/toadz/>
+
+The default location is Haar (48.1086 N, 11.7306 E). You can enter other coordinates on the page, and your browser remembers them.
+
+## How it works
+
+- Everything runs in the browser: one static `index.html` with no build step, no backend and no API key.
+- Hourly forecasts come from the Open-Meteo `/v1/forecast` endpoint (in Germany its best-match model is DWD ICON). The data includes air temperature, relative humidity, precipitation and soil temperature.
+- Open-Meteo sends permissive CORS headers, so the page can call it directly from GitHub Pages.
+
+### The model
+
+For each night, the evening window is 19–22 h and the night window is 18–02 h, local time.
+
+| Factor | Rule |
+|---|---|
+| Temperature | Below 4 °C in the evening: no migration. Activity starts around 5 °C and is full from about 10 °C. |
+| Moisture | Evening rain ≥ 0.5 mm counts fully, humidity ≥ 85 % nearly fully, and the score drops below 70 %. |
+| Frost | Night minimum below 1 °C: −40 %. |
+| First mild night | After at least two cold evenings (< 4 °C), a mild night gets a +25 % bonus, because that is when mass migration often starts. |
+| Season | Full weight from late February to mid-April and strongly reduced outside it. A checkbox can switch the season factor off to show the weather alone. |
+
+Levels: 0–14 *kaum* (barely any), 15–39 *gering* (low), 40–69 *mittel* (moderate), 70–100 *stark* (strong).
+
+The thresholds are rules of thumb from NABU and Deutsche Wildtier Stiftung and are **not calibrated**. Count data from local toad fences would be the best way to tune them. Contributions are welcome.
+
+## Deploy your own
+
+1. Create a repository and add `index.html` (the forecast page) and this `README.md`.
+2. In the repository, open **Settings → Pages**.
+3. Under **Build and deployment**, choose **Deploy from a branch**, select `main` and `/ (root)`, and save.
+4. After a minute or two, the site is live at `https://<your-user>.github.io/<repo-name>/`.
+
+To change the default location, edit the `value` attributes of the `lat` and `lon` inputs in `index.html`.
+
+## Data and attribution
+
+Weather data by [Open-Meteo.com](https://open-meteo.com/), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The underlying forecast models are from the Deutscher Wetterdienst (DWD).
+
+Open-Meteo's free API is for **non-commercial use** only. Read the [Open-Meteo terms](https://open-meteo.com/en/terms) before using this commercially.
+
+## Disclaimer
+
+This is an estimate, not an observation. Toads may migrate on nights the model rates low. Drive carefully near spawning ponds from February to April, whatever the score says.
