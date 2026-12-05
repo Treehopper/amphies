@@ -15,7 +15,7 @@
 :root{color-scheme:light dark;
 --bg:light-dark(#eef1ec,#0f1714);--card:light-dark(#ffffff,#18231f);--ink:light-dark(#14201b,#e8eee9);
 --mute:light-dark(#56645d,#9aaba2);--line:light-dark(#d5ddd7,#2a3832);
---toad:light-dark(#9a6b22,#d6a65a);--red:light-dark(#c8102e,#ff5a6e);
+--toad:light-dark(#9a6b22,#d6a65a);--ok:light-dark(#2e7d4f,#5cc98a);--red:light-dark(#c8102e,#ff5a6e);
 --l0:light-dark(#c9d2cc,#33423b);--l1:light-dark(#e6c66a,#b8973f);--l2:light-dark(#e0892e,#e0892e);--l3:light-dark(#c8102e,#ff4d63)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -58,6 +58,12 @@ form.loc input{width:7.5em;min-height:44px;padding:8px 10px;border:1px solid var
 .big{font-size:clamp(44px,8vw,72px);font-weight:700}
 .lvl{font-weight:600;font-size:18px}
 .why{color:var(--mute);font-size:14px;margin:6px 0 0}
+.act{font-weight:600;margin:8px 0 0;font-size:15px}
+.sign[data-l="0"]{border-color:color-mix(in srgb,var(--ok) 45%,var(--line))}
+.sign[data-l="2"]{border-color:var(--l2)}
+.sign[data-l="3"]{border:2px solid var(--l3);box-shadow:0 0 0 4px color-mix(in srgb,var(--l3) 18%,transparent)}
+.sign[data-l="3"] svg{animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.06)}}
 .strip{background:var(--card);border-radius:16px;padding:20px;border:1px solid var(--line)}
 .strip h2{font-size:24px;margin-bottom:12px}
 .bars{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;align-items:end;height:180px}
@@ -75,15 +81,12 @@ form.loc input{width:7.5em;min-height:44px;padding:8px 10px;border:1px solid var
   <p class="status" id="status" role="status">Lade Wetterdaten …</p>
   <div class="hero">
     <div class="sign">
-      <svg viewBox="0 0 110 96" aria-hidden="true">
-        <path d="M55 6 L104 90 H6 Z" fill="#fff" stroke="var(--red)" stroke-width="9" stroke-linejoin="round"/>
-        <g fill="#2b2b2b"><ellipse cx="55" cy="64" rx="17" ry="12"/><circle cx="46" cy="52" r="6"/><circle cx="64" cy="52" r="6"/>
-        <path d="M38 66 l-10 8 4 2 10-6z M72 66 l10 8 -4 2 -10-6z"/></g>
-      </svg>
+      <svg viewBox="0 0 110 96" id="hIcon" role="img" aria-label=""></svg>
       <div>
         <div class="why" id="hDate">Heute Nacht</div>
         <div class="big" id="hScore">–</div>
         <div class="lvl" id="hLvl"></div>
+        <p class="act" id="hAct"></p>
         <p class="why" id="hWhy"></p>
       </div>
     </div>
@@ -191,6 +194,16 @@ const fmt=(x,d=1)=>Number.isFinite(x)?x.toFixed(d).replace(".",","):"–";
 const WD=["So","Mo","Di","Mi","Do","Fr","Sa"];
 const lab=n=>{const dt=new Date(n.y,n.m-1,n.d);return WD[dt.getDay()]+" "+n.d+"."+n.m+"."};
 const col=l=>`var(--l${l})`;
+const TOAD=`<g fill="#2b2b2b"><ellipse cx="55" cy="64" rx="17" ry="12"/><circle cx="46" cy="52" r="6"/><circle cx="64" cy="52" r="6"/><path d="M38 66 l-10 8 4 2 10-6z M72 66 l10 8 -4 2 -10-6z"/></g>`;
+const ICON=[
+  `<circle cx="55" cy="48" r="40" fill="var(--ok)"/><path d="M36 49 l13 13 26-27" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>`,
+  `<circle cx="55" cy="48" r="40" fill="#fff" stroke="var(--l1)" stroke-width="8"/><g transform="translate(0,-10)">${TOAD}</g>`,
+  `<path d="M55 6 L104 90 H6 Z" fill="#fff" stroke="var(--l2)" stroke-width="9" stroke-linejoin="round"/>${TOAD}`,
+  `<path d="M55 6 L104 90 H6 Z" fill="var(--l3)" stroke="var(--l3)" stroke-width="9" stroke-linejoin="round"/><rect x="49" y="28" width="12" height="36" rx="5" fill="#fff"/><circle cx="55" cy="76" r="7" fill="#fff"/>`];
+const ACT=["Entwarnung: kaum Kröten unterwegs, keine besondere Vorsicht nötig.",
+  "Wenig los. Einzelne Tiere sind möglich, an den Laichgewässern aufmerksam fahren.",
+  "Vorsicht: Kröten unterwegs. Langsam fahren und Eimer am Zaun kontrollieren.",
+  "Achtung, starke Wanderung! Zaun und Eimer abends und morgens leeren, Straße am Teich nur im Schritttempo."];
 let data=[],sel=0,yest=null,raw=null,stamp="";
 const getDT=()=>{const v=parseFloat(String($("dt").value).replace(",","."));return Number.isFinite(v)?clamp(v,-10,10):0};
 function compute(){
@@ -217,7 +230,11 @@ function render(){
   $("hDate").textContent=sel===0?"Heute Nacht":"Nacht ab "+lab(n);
   $("hScore").textContent=s+" / 100";
   $("hScore").style.color=level(s)?col(level(s)):"";
-  $("hLvl").textContent=LV[level(s)];
+  const L=level(s);$("hLvl").textContent=LV[L];
+  $("hIcon").innerHTML=ICON[L];$("hIcon").setAttribute("aria-label",LV[L]);
+  document.querySelector(".sign").dataset.l=L;
+  $("hAct").textContent=ACT[L];
+  $("hAct").style.color=L===0?"var(--ok)":L===3?"var(--l3)":"";
   $("hWhy").textContent=why(n)+(n.season<.5&&n.weather>=40?` – das Wetter allein läge bei ${n.weather}.`:".");
 }
 $("bars").addEventListener("click",e=>{const b=e.target.closest(".bar");if(b){sel=+b.dataset.i;render()}});
