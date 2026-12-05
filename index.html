@@ -55,8 +55,10 @@ form.loc .step input{width:3.2em;border:0;border-radius:0;text-align:center;padd
 .hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:24px;align-items:stretch}
 .sign{background:var(--card);border-radius:16px;padding:24px;border:1px solid var(--line)}
 .shead{display:flex;gap:20px;align-items:center}
+.sun{white-space:nowrap;display:flex;align-items:center;gap:6px;color:var(--mute);font-size:14px;margin-top:4px}
+.sun svg{width:22px;height:14px;flex:none}
 .sign .act{margin-top:16px;font-size:16px}
-.sign svg{flex:none;width:136px;height:119px}
+.shead>svg{flex:none;width:136px;height:119px}
 .big{font-size:clamp(44px,8vw,72px);font-weight:700}
 .lvl{font-weight:600;font-size:18px}
 .why{color:var(--mute);font-size:14px;margin:6px 0 0}
@@ -64,7 +66,7 @@ form.loc .step input{width:3.2em;border:0;border-radius:0;text-align:center;padd
 .sign[data-l="0"]{border-color:color-mix(in srgb,var(--ok) 45%,var(--line))}
 .sign[data-l="2"]{border-color:var(--l2)}
 .sign[data-l="3"]{border:2px solid var(--l3);box-shadow:0 0 0 4px color-mix(in srgb,var(--l3) 18%,transparent)}
-.sign svg{overflow:visible}
+.shead>svg{overflow:visible}
 .sign .hop{transform-box:fill-box;transform-origin:center bottom;animation:hop 1.4s ease-in-out infinite}
 .sign[data-l="3"] .hop{animation-duration:.8s}
 @keyframes hop{0%,100%{transform:translateY(4px)}50%{transform:translateY(-6px)}}
@@ -78,8 +80,7 @@ form.loc .step input{width:3.2em;border:0;border-radius:0;text-align:center;padd
 .bar i{display:block;border-radius:4px 4px 0 0;min-height:3px}
 .bar span{font-size:11px;color:var(--mute);text-align:center;margin-top:4px;white-space:nowrap;overflow:hidden}
 .bar small{display:block;height:14px;font-size:10px;color:var(--mute);text-align:center;white-space:nowrap;overflow:visible;line-height:14px}
-.bar small span{display:inline;font-size:inherit;color:inherit;margin:0}.bar small .sh{display:none}
-@media(max-width:600px){.bar small .lg{display:none}.bar small .sh{display:inline}}
+.bar.past small{display:flex;justify-content:flex-end}
 .bar.today small{color:var(--ink);font-weight:600}
 .bar.past i{opacity:.4}
 .bar.past{margin-right:6px;position:relative}
@@ -89,7 +90,7 @@ form.loc .step input{width:3.2em;border:0;border-radius:0;text-align:center;padd
 .leg b{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
 .status{color:var(--mute);font-size:14px;min-height:1.5em;margin:0}
 @media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr)}.bar span{font-size:10px}}
-@media(max-width:600px){.sign svg{width:92px;height:80px}}
+@media(max-width:600px){.shead>svg{width:92px;height:80px}}
 </style>
 <section class="band" style="padding-top:0">
   <div class="hero">
@@ -100,6 +101,7 @@ form.loc .step input{width:3.2em;border:0;border-radius:0;text-align:center;padd
           <div class="why" id="hDate" style="margin:0">Heute Nacht</div>
           <div class="big" id="hScore">–</div>
           <div class="lvl" id="hLvl"></div>
+          <div class="sun" id="hSun"></div>
         </div>
       </div>
       <p class="act" id="hAct"></p>
@@ -142,10 +144,10 @@ h2.t{font-size:28px;margin-bottom:12px}
 <section class="band" style="padding-top:0">
   <h2 class="t">Nacht für Nacht</h2>
   <div class="scroll"><table>
-    <thead><tr><th>Nacht</th><th>Abend °C</th><th>Min. °C</th><th>Regen mm</th><th>Feuchte %</th><th>Boden °C</th><th>Wetter</th><th>Prognose</th></tr></thead>
+    <thead><tr><th>Nacht</th><th>Sonnen&shy;untergang</th><th>Abend °C</th><th>Min. °C</th><th>Regen mm</th><th>Feuchte %</th><th>Boden °C</th><th>Wetter</th><th>Prognose</th></tr></thead>
     <tbody id="rows"></tbody>
   </table></div>
-  <p class="why">Abend = Durchschnitt von 19 bis 22 Uhr. Min. = tiefste Temperatur, Regen = Regenmenge insgesamt, beide von 18 bis 2 Uhr nachts. Die erste, blasse Zeile ist die vergangene Nacht zum Vergleich. „Wetter“ ist die Eignung ohne Jahreszeit, „Prognose“ mit Saisonfaktor.</p>
+  <p class="why">Die Wanderung beginnt kurz vor Sonnenuntergang, deshalb richten sich die Zeitfenster danach. Abend = Durchschnitt der vier Stunden ab einer Stunde vor Sonnenuntergang. Min. = tiefste Temperatur, Regen = Regenmenge insgesamt, beide über neun Stunden ab einer Stunde vor Sonnenuntergang. Die erste, blasse Zeile ist die vergangene Nacht zum Vergleich. „Wetter“ ist die Eignung ohne Jahreszeit, „Prognose“ mit Saisonfaktor.</p>
 </section>
 
 <style>
@@ -157,6 +159,7 @@ details li{margin:4px 0}
   <details>
     <summary>So rechnet das Modell</summary>
     <ul>
+      <li><b>Sonnenuntergang:</b> Die Kröten brechen in der Dämmerung auf, meist kurz vor Sonnenuntergang. Alle Zeitfenster beginnen deshalb eine Stunde vor Sonnenuntergang (auf volle Stunden gerundet) und verschieben sich so mit der Jahreszeit und der Zeitumstellung.</li>
       <li><b>Temperatur:</b> unter 4 °C abends keine Wanderung, ab etwa 5 °C beginnt sie, ab 8–10 °C volle Aktivität.</li>
       <li><b>Feuchte:</b> Regen am Abend zählt voll, hohe Luftfeuchte (≥ 85 %) fast voll, unter 70 % deutlich weniger.</li>
       <li><b>Frost:</b> fällt die Nacht unter 1 °C, bricht die Wanderung meist früh ab (Abschlag 40 %).</li>
@@ -179,19 +182,23 @@ function seasonFactor(m,d){
   if(m===4)return d<=15?1:.6; if(m===5)return .2; if(m===9||m===10)return .15; return .05}
 function level(s){return s>=70?3:s>=40?2:s>=15?1:0}
 const LV=["kaum Wanderung","geringe Wanderung","mittlere Wanderung","starke Wanderung"];
-function nights(h,dT=0){
+function nights(h,dT=0,sun={}){
   const out=[];const T=h.time;
+  const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:NaN;
   for(let i=0;i<T.length;i++){
-    if(!T[i].endsWith("T18:00")||i+8>=T.length)continue;
-    const sl=(a,b,k)=>h[k].slice(i+a,i+b).filter(v=>v!=null);
-    const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:NaN;
-    const eve=avg(sl(1,5,"temperature_2m"))+dT;
+    if(!T[i].endsWith("T00:00"))continue;
+    const date=T[i].slice(0,10),ss=sun[date]||null;
+    // Fenster beginnt eine Stunde vor Sonnenuntergang (gerundet auf volle Stunde)
+    let S=19;if(ss){const [hh,mm]=ss.split(":").map(Number);S=hh+(mm>=30?1:0)}
+    const st=i+S-1;if(st+8>=T.length)continue;
+    const sl=(a,b,k)=>h[k].slice(st+a,st+b).filter(v=>v!=null);
+    const eve=avg(sl(0,4,"temperature_2m"))+dT;
     const tmin=Math.min(...sl(0,9,"temperature_2m"))+dT;
     const rain=sl(0,9,"precipitation").reduce((x,y)=>x+y,0);
     const hum=avg(sl(0,6,"relative_humidity_2m"));
-    const soil=h.soil_temperature_0cm?avg(sl(1,5,"soil_temperature_0cm"))+dT:NaN;
-    const [y,m,d]=T[i].slice(0,10).split("-").map(Number);
-    out.push({date:T[i].slice(0,10),y,m,d,eve,tmin,rain,hum,soil});
+    const soil=h.soil_temperature_0cm?avg(sl(0,4,"soil_temperature_0cm"))+dT:NaN;
+    const [y,m,d]=date.split("-").map(Number);
+    out.push({date,y,m,d,eve,tmin,rain,hum,soil,sunset:ss,from:S-1,to:S+3,end:(S+8)%24});
   }
   out.forEach((n,k)=>{
     const prev=out.slice(Math.max(0,k-2),k);
@@ -250,23 +257,24 @@ const HOP=`<ellipse cx="52" cy="90" rx="26" ry="3.5" fill="#000" opacity=".15"/>
 const DISC=c=>`<circle cx="55" cy="50" r="47" style="fill:color-mix(in srgb,${c} 16%,#fff)"/>`;
 const ICON=[DISC("var(--ok)")+SLEEP, DISC("var(--l1)")+AWAKE, DISC("var(--l2)")+HOP, DISC("var(--l3)")+HOP];
 const ICOL=["var(--ok)","var(--l1)","var(--l2)","var(--l3)"];
+const startTime=ss=>{if(!ss)return"";let [h,m]=ss.split(":").map(Number);let t=h*60+m-30;t=Math.round(t/5)*5;return `${Math.floor(t/60)}:${String(t%60).padStart(2,"0")}`};
 const ACT=["Entwarnung: kaum Kröten unterwegs, keine besondere Vorsicht nötig.",
   "Wenig los. Einzelne Tiere sind möglich, an den Laichgewässern aufmerksam fahren.",
   "Vorsicht: Kröten unterwegs. Langsam fahren und auf die Straße achten.",
   "Achtung, starke Wanderung! Am Waldrand und an Teichen nur im Schritttempo fahren, viele Kröten auf der Straße."];
-let data=[],view=[],tIdx=0,sel=-1,yest=null,raw=null,stamp="";
+let sun={},data=[],view=[],tIdx=0,sel=-1,yest=null,raw=null,stamp="";
 const getDT=()=>{const v=parseInt(String($("dt").value).replace("−","-"),10);return Number.isFinite(v)?clamp(v,-9,9):0};
 const SOILTXT="Tipp: Entscheidend ist die Temperatur am Boden, und die weicht vor Ort oft vom Modell ab. Abends vor Ort am Boden messen und die Differenz zur Modell-Bodentemperatur als Korrektur eintragen.";
 function compute(){
   if(!raw)return;
-  const dT=getDT(),all=nights(raw,dT);
+  const dT=getDT(),all=nights(raw,dT,sun);
   const now=new Date(),ds=x=>`${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,"0")}-${String(x.getDate()).padStart(2,"0")}`;
   data=all.filter(n=>n.date>=ds(now));
   yest=all.find(n=>n.date===ds(new Date(now.getFullYear(),now.getMonth(),now.getDate()-1)))||null;
   view=yest?[yest,...data]:data.slice();tIdx=yest?1:0;
   if(sel<0||sel>=view.length)sel=tIdx;
   const t0=data[0],ms=t0&&Number.isFinite(t0.soil)?t0.soil-dT:NaN;
-  $("soilHint").textContent=SOILTXT+(Number.isFinite(ms)?` Modell-Boden heute Abend (19–22 Uhr): ${fmt(ms)} °C.`:"");
+  $("soilHint").textContent=SOILTXT+(Number.isFinite(ms)?` Modell-Boden heute Abend (${t0.from}–${t0.to} Uhr): ${fmt(ms)} °C.`:"");
   $("status").textContent=stamp+(dT?` · Temperatur korrigiert um ${dT>0?"+":"−"}${Math.abs(dT)} °C`:"");
   render();
 }
@@ -276,9 +284,9 @@ function render(){
   if(!data.length)return;
   const tag=i=>i===tIdx?"heute":(yest&&i===0)?"gestern":"";
   $("bars").innerHTML=view.map((n,i)=>{const s=score(n),cls=i===tIdx?"today":(yest&&i===0)?"past":"";
-    return `<button class="bar ${cls}" data-i="${i}" aria-pressed="${i===sel}" title="${tag(i)||lab(n)}: ${s}"><i style="height:${Math.max(2,s)}%;background:${col(level(s))}"></i><span>${lab(n).split(" ")[0]}</span><small>${tag(i)==="gestern"?'<span class="lg">gestern</span><span class="sh">gest.</span>':tag(i)}</small></button>`}).join("");
+    return `<button class="bar ${cls}" data-i="${i}" aria-pressed="${i===sel}" title="${tag(i)||lab(n)}: ${s}"><i style="height:${Math.max(2,s)}%;background:${col(level(s))}"></i><span>${lab(n).split(" ")[0]}</span><small>${tag(i)}</small></button>`}).join("");
   $("rows").innerHTML=view.map((n,i)=>{const s=score(n),cls=[i===sel?"sel":"",(yest&&i===0)?"past":""].join(" ");
-    return `<tr class="${cls}"><td>${i===tIdx?"Heute":(yest&&i===0)?"Gestern":lab(n)}</td><td>${fmt(n.eve)}</td><td>${fmt(n.tmin)}</td><td>${fmt(n.rain)}</td><td>${fmt(n.hum,0)}</td><td>${fmt(n.soil)}</td><td>${n.weather}</td><td><span class="dot" style="background:${col(level(s))}"></span>${s}</td></tr>`}).join("");
+    return `<tr class="${cls}"><td>${i===tIdx?"Heute":(yest&&i===0)?"Gestern":lab(n)}</td><td>${n.sunset||"–"}</td><td>${fmt(n.eve)}</td><td>${fmt(n.tmin)}</td><td>${fmt(n.rain)}</td><td>${fmt(n.hum,0)}</td><td>${fmt(n.soil)}</td><td>${n.weather}</td><td><span class="dot" style="background:${col(level(s))}"></span>${s}</td></tr>`}).join("");
   const n=view[sel],s=score(n);
   $("hDate").textContent=sel===tIdx?"Heute Nacht":(yest&&sel===0)?"Letzte Nacht ("+lab(n)+")":"Nacht ab "+lab(n);
   $("hScore").textContent=s+" / 100";
@@ -286,7 +294,9 @@ function render(){
   const L=level(s);$("hLvl").textContent=LV[L];
   $("hIcon").innerHTML=ICON[L];$("hIcon").style.color=ICOL[L];$("hIcon").setAttribute("aria-label",LV[L]);
   document.querySelector(".sign").dataset.l=L;
-  $("hAct").textContent=ACT[L];
+  const go=startTime(n.sunset);
+  $("hSun").innerHTML=n.sunset?`<svg viewBox="0 0 22 14" aria-hidden="true"><path d="M4 11a7 7 0 0 1 14 0" fill="var(--l1)"/><path d="M1 12.5h20" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>Sonnenuntergang ${n.sunset} Uhr`:"";
+  $("hAct").textContent=ACT[L]+(L>=2&&go?` Erste Kröten ab etwa ${go} Uhr, kurz vor Sonnenuntergang.`:"");
   $("hAct").style.color=L===0?"var(--ok)":L===3?"var(--l3)":"";
   $("hWhy").textContent=why(n)+(n.season<.5&&n.weather>=40?` – das Wetter allein läge bei ${n.weather}.`:".");
 }
@@ -298,11 +308,11 @@ async function load(){
   try{localStorage.setItem("toad-loc2",JSON.stringify([lat,lon]))}catch(e){}
   $("status").textContent="Lade Wetterdaten …";
   const u="https://api.open-meteo.com/v1/forecast?latitude="+lat+"&longitude="+lon+
-    "&hourly=temperature_2m,relative_humidity_2m,precipitation,soil_temperature_0cm&timezone=Europe%2FBerlin&forecast_days=14&past_days=2";
+    "&hourly=temperature_2m,relative_humidity_2m,precipitation,soil_temperature_0cm&daily=sunset&timezone=Europe%2FBerlin&forecast_days=14&past_days=2";
   try{
     const r=await fetch(u);if(!r.ok)throw new Error("HTTP "+r.status);
     const j=await r.json();
-    raw=j.hourly;sel=-1;lastLoc=locKey();loadedAt=Date.now();
+    raw=j.hourly;sun={};(j.daily&&j.daily.time||[]).forEach((d,k)=>{const v=j.daily.sunset[k];if(v)sun[d]=v.slice(11,16)});sel=-1;lastLoc=locKey();loadedAt=Date.now();
     stamp=`Stand ${new Date().toLocaleString("de-DE",{dateStyle:"short",timeStyle:"short"})} · ${fmt(lat,3)}, ${fmt(lon,3)} · Daten: Open-Meteo.com (CC BY 4.0)`;
     compute();
   }catch(e){$("status").textContent="Wetterdaten nicht erreichbar ("+e.message+"). In App-Vorschauen sind Netzabrufe oft gesperrt: Seite im Browser über http(s) oder als lokale Datei am Rechner öffnen.";}

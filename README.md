@@ -20,7 +20,7 @@ Ground temperature on site can differ a lot from the forecast grid: a damp hollo
 
 ### The model
 
-For each night, the evening window is 19–22 h and the night window is 18–02 h, local time.
+Toads set off at dusk, shortly before sunset, so the time windows follow the sunset (Open-Meteo `daily=sunset`) instead of fixed clock times. Both start one hour before sunset, rounded to the full hour: the evening window covers four hours, the night window nine. The page shows tonight's sunset, and on moderate and strong nights also when the first toads are likely to be out (about 30 minutes before sunset).
 
 | Factor | Rule |
 |---|---|
