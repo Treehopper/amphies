@@ -6,7 +6,7 @@ It scores each of the next 14 nights from 0 to 100, based on evening temperature
 
 ## Use it
 
-Open the GitHub Pages site: <https://treehopper.github.io/toadz/>
+Open the GitHub Pages site: <https://www.hohenegger.eu/toadz/>
 
 The default location is Haar (48.1086 N, 11.7306 E). You can enter other coordinates on the page, and your browser remembers them.
 
