@@ -1,6 +1,6 @@
-# Krötenwanderung Haar – Toad Migration Forecast
+# Krötenwanderung Waldtrudering – Toad Migration Forecast
 
-A single-page forecast of common toad (*Bufo bufo*) migration nights for Haar (near Munich), using live weather data from [Open-Meteo](https://open-meteo.com/). The page is in German.
+A single-page forecast of common toad (*Bufo bufo*) migration nights for Waldtrudering in eastern Munich (around Am Eulenhorst), using live weather data from [Open-Meteo](https://open-meteo.com/). The page is in German.
 
 It scores each of the next 14 nights from 0 to 100, based on evening temperature, rain, humidity, night frost and the time of year, so volunteers at toad fences know which nights to expect heavy traffic.
 
@@ -8,7 +8,9 @@ It scores each of the next 14 nights from 0 to 100, based on evening temperature
 
 Open the GitHub Pages site: <https://www.hohenegger.eu/toadz/>
 
-The default location is Haar (48.1086 N, 11.7306 E). You can enter other coordinates on the page, and your browser remembers them.
+The default location is Am Eulenhorst, Waldtrudering (48.1018 N, 11.7007 E). You can enter other coordinates on the page, and your browser remembers them.
+
+Ground temperature at a toad fence can differ a lot from the forecast grid: a damp hollow or forest edge is often colder, a sheltered slope warmer. The **Temp.-Korrektur** field adds a fixed offset in °C to every forecast temperature (evening, night minimum, soil) before scoring. To set it, measure on a few evenings and compare with the *Abend* column. The browser remembers the value.
 
 ## How it works
 

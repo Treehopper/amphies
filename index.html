@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Krötenwanderung Haar</title>
+<title>Krötenwanderung Waldtrudering</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -40,12 +40,13 @@ form.loc input{width:7.5em;min-height:44px;padding:8px 10px;border:1px solid var
 </style>
 <header class="band top">
   <div>
-    <h1>Krötenwanderung Haar</h1>
+    <h1>Krötenwanderung Waldtrudering</h1>
     <p class="sub">Vorhersage für die Erdkröte, Nacht für Nacht, aus Open-Meteo (DWD ICON)</p>
   </div>
   <form class="loc" id="loc">
-    <label>Breite<input id="lat" inputmode="decimal" value="48.1086"></label>
-    <label>Länge<input id="lon" inputmode="decimal" value="11.7306"></label>
+    <label>Breite<input id="lat" inputmode="decimal" value="48.1018"></label>
+    <label>Länge<input id="lon" inputmode="decimal" value="11.7007"></label>
+    <label title="Wird auf alle Temperaturen addiert, z. B. −1,5 für eine kalte Senke oder +1 für einen geschützten Hang">Temp.-Korrektur °C<input id="dt" type="number" step="0.5" min="-10" max="10" value="0"></label>
     <button class="btn" type="submit">Aktualisieren</button>
   </form>
 </header>
@@ -130,7 +131,8 @@ details li{margin:4px 0}
       <li><b>Feuchte:</b> Regen am Abend zählt voll, hohe Luftfeuchte (≥ 85 %) fast voll, unter 70 % deutlich weniger.</li>
       <li><b>Frost:</b> fällt die Nacht unter 1 °C, bricht die Wanderung meist früh ab (Abschlag 40 %).</li>
       <li><b>Erste warme Nacht:</b> nach mindestens zwei kalten Nächten (Abend unter 4 °C) gibt es einen Bonus, weil dann oft viele Tiere gleichzeitig loslaufen.</li>
-      <li><b>Saison:</b> Hauptzeit Ende Februar bis Mitte April (in Haar meist März). Außerhalb davon wird stark abgeschwächt.</li>
+      <li><b>Temperatur-Korrektur:</b> Der Wert wird auf alle vorhergesagten Temperaturen (Abend, Minimum, Boden) addiert, bevor gerechnet wird. So lässt sich ausgleichen, dass es am Zaun, etwa in einer feuchten Senke oder am Waldrand, kälter oder wärmer ist als im Modellgitter. Am besten ein paar Abende selbst messen und mit der Spalte „Abend“ vergleichen.</li>
+      <li><b>Saison:</b> Hauptzeit Ende Februar bis Mitte April (im Münchner Osten meist März). Außerhalb davon wird stark abgeschwächt.</li>
     </ul>
     <p class="why">Faustregeln nach NABU und Deutscher Wildtier Stiftung, nicht kalibriert. Wenn du Zählungen vom Zaun hast, lassen sich die Schwellen daran anpassen.</p>
   </details>
@@ -147,17 +149,17 @@ function seasonFactor(m,d){
   if(m===4)return d<=15?1:.6; if(m===5)return .2; if(m===9||m===10)return .15; return .05}
 function level(s){return s>=70?3:s>=40?2:s>=15?1:0}
 const LV=["kaum Wanderung","geringe Wanderung","mittlere Wanderung","starke Wanderung"];
-function nights(h){
+function nights(h,dT=0){
   const out=[];const T=h.time;
   for(let i=0;i<T.length;i++){
     if(!T[i].endsWith("T18:00")||i+8>=T.length)continue;
     const sl=(a,b,k)=>h[k].slice(i+a,i+b).filter(v=>v!=null);
     const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:NaN;
-    const eve=avg(sl(1,5,"temperature_2m"));
-    const tmin=Math.min(...sl(0,9,"temperature_2m"));
+    const eve=avg(sl(1,5,"temperature_2m"))+dT;
+    const tmin=Math.min(...sl(0,9,"temperature_2m"))+dT;
     const rain=sl(0,9,"precipitation").reduce((x,y)=>x+y,0);
     const hum=avg(sl(0,6,"relative_humidity_2m"));
-    const soil=h.soil_temperature_0cm?avg(sl(1,5,"soil_temperature_0cm")):NaN;
+    const soil=h.soil_temperature_0cm?avg(sl(1,5,"soil_temperature_0cm"))+dT:NaN;
     const [y,m,d]=T[i].slice(0,10).split("-").map(Number);
     out.push({date:T[i].slice(0,10),y,m,d,eve,tmin,rain,hum,soil});
   }
@@ -189,7 +191,17 @@ const fmt=(x,d=1)=>Number.isFinite(x)?x.toFixed(d).replace(".",","):"–";
 const WD=["So","Mo","Di","Mi","Do","Fr","Sa"];
 const lab=n=>{const dt=new Date(n.y,n.m-1,n.d);return WD[dt.getDay()]+" "+n.d+"."+n.m+"."};
 const col=l=>`var(--l${l})`;
-let data=[],sel=0,yest=null;
+let data=[],sel=0,yest=null,raw=null,stamp="";
+const getDT=()=>{const v=parseFloat(String($("dt").value).replace(",","."));return Number.isFinite(v)?clamp(v,-10,10):0};
+function compute(){
+  if(!raw)return;
+  const dT=getDT(),all=nights(raw,dT);
+  const now=new Date(),ds=x=>`${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,"0")}-${String(x.getDate()).padStart(2,"0")}`;
+  data=all.filter(n=>n.date>=ds(now));sel=Math.min(sel,Math.max(0,data.length-1));
+  yest=all.find(n=>n.date===ds(new Date(now.getFullYear(),now.getMonth(),now.getDate()-1)))||null;
+  $("status").textContent=stamp+(dT?` · Temperatur korrigiert um ${dT>0?"+":"−"}${fmt(Math.abs(dT))} °C`:"");
+  render();
+}
 const score=n=>Math.round(n.weather*n.season);
 
 function render(){
@@ -213,25 +225,22 @@ $("bars").addEventListener("click",e=>{const b=e.target.closest(".bar");if(b){se
 async function load(){
   const lat=parseFloat($("lat").value.replace(",",".")),lon=parseFloat($("lon").value.replace(",","."));
   if(!Number.isFinite(lat)||!Number.isFinite(lon)){$("status").textContent="Bitte gültige Koordinaten eingeben.";return}
-  try{localStorage.setItem("toad-loc",JSON.stringify([lat,lon]))}catch(e){}
+  try{localStorage.setItem("toad-loc2",JSON.stringify([lat,lon]))}catch(e){}
   $("status").textContent="Lade Wetterdaten …";
   const u="https://api.open-meteo.com/v1/forecast?latitude="+lat+"&longitude="+lon+
     "&hourly=temperature_2m,relative_humidity_2m,precipitation,soil_temperature_0cm&timezone=Europe%2FBerlin&forecast_days=14&past_days=2";
   try{
     const r=await fetch(u);if(!r.ok)throw new Error("HTTP "+r.status);
     const j=await r.json();
-    const all=nights(j.hourly);
-    const now=new Date(),today=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,"0")}-${String(now.getDate()).padStart(2,"0")}`;
-    data=all.filter(n=>n.date>=today);sel=0;
-    const yd=new Date(now.getFullYear(),now.getMonth(),now.getDate()-1);
-    const ystr=`${yd.getFullYear()}-${String(yd.getMonth()+1).padStart(2,"0")}-${String(yd.getDate()).padStart(2,"0")}`;
-    yest=all.find(n=>n.date===ystr)||null;
-    $("status").textContent=`Stand ${now.toLocaleString("de-DE",{dateStyle:"short",timeStyle:"short"})} · ${fmt(lat,3)}, ${fmt(lon,3)} · Daten: Open-Meteo.com (CC BY 4.0)`;
-    render();
+    raw=j.hourly;sel=0;
+    stamp=`Stand ${new Date().toLocaleString("de-DE",{dateStyle:"short",timeStyle:"short"})} · ${fmt(lat,3)}, ${fmt(lon,3)} · Daten: Open-Meteo.com (CC BY 4.0)`;
+    compute();
   }catch(e){$("status").textContent="Wetterdaten nicht erreichbar ("+e.message+"). In App-Vorschauen sind Netzabrufe oft gesperrt: Seite im Browser über http(s) oder als lokale Datei am Rechner öffnen.";}
 }
 $("loc").addEventListener("submit",e=>{e.preventDefault();load()});
-try{const s=JSON.parse(localStorage.getItem("toad-loc")||"null");if(s){$("lat").value=s[0];$("lon").value=s[1]}}catch(e){}
+$("dt").addEventListener("input",()=>{try{localStorage.setItem("toad-dt",String(getDT()))}catch(e){}compute()});
+try{const s=JSON.parse(localStorage.getItem("toad-loc2")||"null");if(s){$("lat").value=s[0];$("lon").value=s[1]}
+  const d=localStorage.getItem("toad-dt");if(d)$("dt").value=d;}catch(e){}
 if(typeof fetch!=="undefined"&&typeof document!=="undefined")load();
 }
 </script>
