@@ -10,7 +10,7 @@ Open the GitHub Pages site: <https://www.hohenegger.eu/toadz/>
 
 The default location is Am Eulenhorst, Waldtrudering (48.1018 N, 11.7007 E). You can enter other coordinates on the page, and your browser remembers them.
 
-Ground temperature on site can differ a lot from the forecast grid: a damp hollow or forest edge is often colder, a sheltered slope warmer. The **Temp.-Korrektur** field (whole degrees from −9 to +9, with − and + buttons) adds a fixed offset to every forecast temperature (evening, night minimum, soil) before scoring. To set it, measure the ground temperature on site on a few evenings and compare it with the model soil temperature, which the page shows next to the field. The browser remembers the value.
+Ground temperature on site can differ a lot from the forecast grid: a damp hollow or forest edge is often colder, a sheltered slope warmer. The **Bodentemperatur-Korrektur** field (directly below tonight's forecast) (whole degrees from −9 to +9, with − and + buttons) adds a fixed offset to every forecast temperature (evening, night minimum, soil) before scoring. To set it, measure the ground temperature on site on a few evenings and compare it with the model soil temperature, which the page shows next to the field. The browser remembers the value.
 
 ### Install as an app
 

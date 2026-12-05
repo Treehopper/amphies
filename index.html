@@ -52,12 +52,15 @@ h1{font-size:clamp(32px,6vw,52px);font-weight:700}
 form.loc{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end}
 form.loc label{display:flex;flex-direction:column;font-size:13px;color:var(--mute)}
 form.loc input{width:7.5em;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
-.dtw{display:flex;flex-direction:column;font-size:13px;color:var(--mute)}
+.hcol{display:flex;flex-direction:column;gap:12px}
+.corr{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 18px}
+.dtw{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;font-size:15px;font-weight:600}
+.corr .soilhint{margin:8px 0 0}
 .step{display:flex;align-items:stretch;border:1px solid var(--line);border-radius:8px;background:var(--card);overflow:hidden}
-form.loc .step input{width:3.2em;border:0;border-radius:0;text-align:center;padding:8px 2px;background:none}
+.step input{width:3.2em;min-height:44px;color:var(--ink);font-weight:600;border:0;border-radius:0;text-align:center;padding:8px 2px;background:none}
 .step button{width:44px;min-height:44px;border:0;background:none;color:var(--ink);font-size:20px;font-weight:600;cursor:pointer}
 .step button:hover{background:color-mix(in srgb,var(--ink) 8%,transparent)}
-.soilhint{flex-basis:100%;font-size:13px;color:var(--mute);margin:2px 0 0;max-width:46em}
+.soilhint{font-size:13px;color:var(--mute);margin:2px 0 0;max-width:46em}
 </style>
 <header class="band top" style="padding-bottom:16px;padding-top:max(clamp(24px,4vw,56px),calc(env(safe-area-inset-top) + 14px))">
   <div>
@@ -67,7 +70,7 @@ form.loc .step input{width:3.2em;border:0;border-radius:0;text-align:center;padd
 </header>
 
 <style>
-.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:24px;align-items:stretch}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:24px;align-items:start}
 .sign{background:var(--card);border-radius:16px;padding:24px;border:1px solid var(--line)}
 .shead{display:flex;gap:20px;align-items:center}
 .sun{display:flex;align-items:center;gap:6px;color:var(--mute);font-size:14px;margin-top:16px}
@@ -110,6 +113,7 @@ form.loc .step input{width:3.2em;border:0;border-radius:0;text-align:center;padd
 </style>
 <section class="band" style="padding-top:0">
   <div class="hero">
+   <div class="hcol">
     <div class="sign">
       <div class="shead">
         <svg viewBox="0 0 110 96" id="hIcon" role="img" aria-label=""></svg>
@@ -123,6 +127,12 @@ form.loc .step input{width:3.2em;border:0;border-radius:0;text-align:center;padd
       <p class="act" id="hAct"></p>
       <p class="why" id="hWhy"></p>
     </div>
+    <div class="corr">
+      <div class="dtw"><label for="dt">Bodentemperatur-Korrektur °C</label>
+        <div class="step"><button type="button" id="dtDown" aria-label="Korrektur um 1 °C senken">−</button><input id="dt" inputmode="numeric" maxlength="2" value="0" aria-describedby="soilHint"><button type="button" id="dtUp" aria-label="Korrektur um 1 °C erhöhen">+</button></div></div>
+      <p class="soilhint" id="soilHint"></p>
+    </div>
+   </div>
     <div class="strip">
       <h2>Die nächsten Nächte</h2>
       <div class="bars" id="bars"></div>
@@ -137,13 +147,10 @@ form.loc .step input{width:3.2em;border:0;border-radius:0;text-align:center;padd
 </section>
 
 <section class="band" style="padding-top:0">
-  <h2 class="t" style="font-size:22px">Ort und Korrektur</h2>
+  <h2 class="t" style="font-size:22px">Ort</h2>
   <form class="loc" id="loc">
     <label>Breite<input id="lat" inputmode="decimal" value="48.1018"></label>
     <label>Länge<input id="lon" inputmode="decimal" value="11.7007"></label>
-    <div class="dtw"><label for="dt">Temp.-Korrektur °C</label>
-      <div class="step"><button type="button" id="dtDown" aria-label="Korrektur um 1 °C senken">−</button><input id="dt" inputmode="numeric" maxlength="2" value="0" aria-describedby="soilHint"><button type="button" id="dtUp" aria-label="Korrektur um 1 °C erhöhen">+</button></div></div>
-    <p class="soilhint" id="soilHint">Tipp: Entscheidend ist die Temperatur am Boden, und die weicht vor Ort oft vom Modell ab. Abends vor Ort am Boden messen und die Differenz zur Modell-Bodentemperatur als Korrektur eintragen.</p>
   </form>
 </section>
 
@@ -181,7 +188,7 @@ details li{margin:4px 0}
       <li><b>Feuchte:</b> Regen am Abend zählt voll, hohe Luftfeuchte (≥ 85 %) fast voll, unter 70 % deutlich weniger.</li>
       <li><b>Frost:</b> fällt die Nacht unter 1 °C, bricht die Wanderung meist früh ab (Abschlag 40 %).</li>
       <li><b>Erste warme Nacht:</b> nach mindestens zwei kalten Nächten (Abend unter 4 °C) gibt es einen Bonus, weil dann oft viele Tiere gleichzeitig loslaufen.</li>
-      <li><b>Temperatur-Korrektur:</b> Der Wert wird auf alle vorhergesagten Temperaturen (Abend, Minimum, Boden) addiert, bevor gerechnet wird. So lässt sich ausgleichen, dass es vor Ort, etwa in einer feuchten Senke oder am Waldrand, kälter oder wärmer ist als im Modellgitter. Am besten an ein paar Abenden vor Ort die Bodentemperatur messen, mit der Spalte „Boden“ (ohne Korrektur) vergleichen und die mittlere Differenz in ganzen Grad eintragen.</li>
+      <li><b>Bodentemperatur-Korrektur:</b> Der Wert wird auf alle vorhergesagten Temperaturen (Abend, Minimum, Boden) addiert, bevor gerechnet wird. So lässt sich ausgleichen, dass es vor Ort, etwa in einer feuchten Senke oder am Waldrand, kälter oder wärmer ist als im Modellgitter. Am besten an ein paar Abenden vor Ort die Bodentemperatur messen, mit der Spalte „Boden“ (ohne Korrektur) vergleichen und die mittlere Differenz in ganzen Grad eintragen.</li>
       <li><b>Saison:</b> Hauptzeit Ende Februar bis Mitte April (im Münchner Osten meist März). Außerhalb davon wird stark abgeschwächt.</li>
     </ul>
     <p class="why">Faustregeln nach NABU und Deutscher Wildtier Stiftung, nicht kalibriert. Wenn du eigene Zählungen hast, lassen sich die Schwellen daran anpassen.</p>
@@ -213,7 +220,7 @@ details li{margin:4px 0}
           <li>Unten auf <b>Teilen</b> <svg class="share" viewBox="0 0 14 17" aria-hidden="true"><path d="M7 1v10M3.5 4.5 7 1l3.5 3.5M4 7H1.5v9h11V7H10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg> tippen, dann <b>Zum Home-Bildschirm</b>.</li>
           <li>Den Schalter <b>Als Web-App öffnen</b> einschalten und <b>Hinzufügen</b> tippen.</li>
         </ol>
-        <p class="why">Eine Temperatur-Korrektur oder andere Koordinaten vorher einstellen: Sie stehen dann in der Adresse und werden in die App übernommen.</p>
+        <p class="why">Eine Bodentemperatur-Korrektur oder andere Koordinaten vorher einstellen: Sie stehen dann in der Adresse und werden in die App übernommen.</p>
       </div>
       <div id="iOther" hidden>
         <ul>
@@ -314,8 +321,15 @@ const HOP=`<ellipse cx="52" cy="90" rx="26" ry="3.5" fill="#000" opacity=".15"/>
  <path d="M80 70 L94 82 L104 82" fill="none" stroke-width="5" stroke-linecap="round"/>
  <path d="M83 59 Q90 60 95 56" fill="none"/>${warts}${EYE_OPEN}</g></g></g>
  <g stroke="currentColor" stroke-width="3" stroke-linecap="round" opacity=".6"><path d="M4 40 H18"/><path d="M0 52 H14"/><path d="M6 28 H16"/></g>`;
+const SHADOW=`<ellipse cx="55" cy="84" rx="38" ry="4" fill="#000" opacity=".15" stroke="none"/>`;
+// Paarung (Amplexus): das kleinere, olivfarbene Männchen sitzt auf dem Weibchen und klammert sich fest
+const MALE="#a39150",MDARK="#6b5a24";
+const PAIR=`<g transform="translate(2,5) scale(.97)">${SIT}${EYE_OPEN}</g>
+ <g transform="translate(14,1) scale(.6)">${(SIT.replace(SHADOW,"")+EYE_OPEN).replaceAll(SKIN,MALE).replaceAll(DARK,MDARK)}</g>
+ <path d="M62 40 Q72 46 70 60" fill="none" stroke="${MDARK}" stroke-width="6.5" stroke-linecap="round"/>
+ <path d="M62 40 Q72 46 70 60" fill="none" stroke="${MALE}" stroke-width="3.2" stroke-linecap="round"/>`;
 const DISC=c=>`<circle cx="55" cy="50" r="47" style="fill:color-mix(in srgb,${c} 16%,#fff)"/>`;
-const ICON=[DISC("var(--ok)")+SLEEP, DISC("var(--l1)")+AWAKE, DISC("var(--l2)")+HOP, DISC("var(--l3)")+HOP];
+const ICON=[DISC("var(--ok)")+SLEEP, DISC("var(--l1)")+AWAKE, DISC("var(--l2)")+HOP, DISC("var(--l3)")+PAIR];
 const ICOL=["var(--ok)","var(--l1)","var(--l2)","var(--l3)"];
 const startTime=u=>{if(!u)return"";const t=Math.round((u-1800)/300)*300;return local(t).hm};
 const ACT=["Entwarnung: kaum Kröten unterwegs, keine besondere Vorsicht nötig.",
@@ -336,7 +350,7 @@ function compute(){
   if(sel<0||sel>=view.length)sel=tIdx;
   const t0=data[0],ms=t0&&Number.isFinite(t0.soil)?t0.soil-dT:NaN;
   $("soilHint").textContent=SOILTXT+(Number.isFinite(ms)?` Modell-Boden heute Abend (${t0.from}–${t0.to} Uhr): ${fmt(ms)} °C.`:"");
-  $("status").textContent=stamp+(dT?` · Temperatur korrigiert um ${dT>0?"+":"−"}${Math.abs(dT)} °C`:"");
+  $("status").textContent=stamp+(dT?` · Bodentemperatur korrigiert um ${dT>0?"+":"−"}${Math.abs(dT)} °C`:"");
   render();
 }
 const score=n=>Math.round(n.weather*n.season);
