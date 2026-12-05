@@ -42,7 +42,6 @@ form.loc .step input{width:3.2em;border:0;border-radius:0;text-align:center;padd
 .step button{width:44px;min-height:44px;border:0;background:none;color:var(--ink);font-size:20px;font-weight:600;cursor:pointer}
 .step button:hover{background:color-mix(in srgb,var(--ink) 8%,transparent)}
 .soilhint{flex-basis:100%;font-size:13px;color:var(--mute);margin:2px 0 0;max-width:46em}
-.btn{min-height:44px;padding:8px 16px;border-radius:8px;border:0;background:var(--ink);color:var(--bg);font-weight:600;cursor:pointer}
 </style>
 <header class="band top">
   <div>
@@ -54,7 +53,6 @@ form.loc .step input{width:3.2em;border:0;border-radius:0;text-align:center;padd
     <label>Länge<input id="lon" inputmode="decimal" value="11.7007"></label>
     <div class="dtw"><label for="dt">Temp.-Korrektur °C</label>
       <div class="step"><button type="button" id="dtDown" aria-label="Korrektur um 1 °C senken">−</button><input id="dt" inputmode="numeric" maxlength="2" value="0" aria-describedby="soilHint"><button type="button" id="dtUp" aria-label="Korrektur um 1 °C erhöhen">+</button></div></div>
-    <button class="btn" type="submit">Aktualisieren</button>
     <p class="soilhint" id="soilHint">Tipp: Entscheidend ist die Temperatur am Boden, und die weicht vor Ort oft vom Modell ab. Abends vor Ort am Boden messen und die Differenz zur Modell-Bodentemperatur als Korrektur eintragen.</p>
   </form>
 </header>
@@ -260,12 +258,15 @@ async function load(){
   try{
     const r=await fetch(u);if(!r.ok)throw new Error("HTTP "+r.status);
     const j=await r.json();
-    raw=j.hourly;sel=0;
+    raw=j.hourly;sel=0;lastLoc=locKey();loadedAt=Date.now();
     stamp=`Stand ${new Date().toLocaleString("de-DE",{dateStyle:"short",timeStyle:"short"})} · ${fmt(lat,3)}, ${fmt(lon,3)} · Daten: Open-Meteo.com (CC BY 4.0)`;
     compute();
   }catch(e){$("status").textContent="Wetterdaten nicht erreichbar ("+e.message+"). In App-Vorschauen sind Netzabrufe oft gesperrt: Seite im Browser über http(s) oder als lokale Datei am Rechner öffnen.";}
 }
 $("loc").addEventListener("submit",e=>{e.preventDefault();load()});
+let lastLoc="";const locKey=()=>$("lat").value.trim()+"|"+$("lon").value.trim();
+["lat","lon"].forEach(id=>$(id).addEventListener("change",()=>{if(locKey()!==lastLoc)load()}));
+let loadedAt=0;document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&Date.now()-loadedAt>3600e3)load()});
 const setDT=v=>{v=clamp(v,-9,9);$("dt").value=v>0?"+"+v:String(v);try{localStorage.setItem("toad-dt",String(v))}catch(e){}compute()};
 $("dt").addEventListener("input",()=>{try{localStorage.setItem("toad-dt",String(getDT()))}catch(e){}compute()});
 $("dt").addEventListener("change",()=>setDT(getDT()));
