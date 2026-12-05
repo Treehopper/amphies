@@ -37,8 +37,6 @@ form.loc{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end}
 form.loc label{display:flex;flex-direction:column;font-size:13px;color:var(--mute)}
 form.loc input{width:7.5em;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
 .btn{min-height:44px;padding:8px 16px;border-radius:8px;border:0;background:var(--ink);color:var(--bg);font-weight:600;cursor:pointer}
-.chk{display:flex;align-items:center;gap:8px;min-height:44px;font-size:14px;color:var(--mute)}
-.chk input{width:20px;height:20px}
 </style>
 <header class="band top">
   <div>
@@ -49,7 +47,6 @@ form.loc input{width:7.5em;min-height:44px;padding:8px 10px;border:1px solid var
     <label>Breite<input id="lat" inputmode="decimal" value="48.1086"></label>
     <label>Länge<input id="lon" inputmode="decimal" value="11.7306"></label>
     <button class="btn" type="submit">Aktualisieren</button>
-    <label class="chk"><input type="checkbox" id="noseason"> Saison ignorieren</label>
   </form>
 </header>
 
@@ -175,13 +172,13 @@ function nights(h){
   });
   return out;
 }
-function why(n,useSeason){
+function why(n){
   const r=[];
   r.push(n.eve<4?"zu kalt am Abend":n.eve<7?"knapp warm genug":"warm genug");
   r.push(n.rain>=.5?"Regen":n.hum>=85?"sehr feucht":n.hum>=70?"feucht":"eher trocken");
   if(n.tmin<1)r.push("Frost in der Nacht");
   if(n.firstWarm)r.push("erste milde Nacht nach Kälte");
-  if(useSeason&&n.season<.5)r.push("außerhalb der Wanderzeit");
+  if(n.season<.5)r.push("außerhalb der Wanderzeit");
   return r.join(", ");
 }
 window.__toad={tempScore,moistScore,seasonFactor,nights,level};
@@ -193,11 +190,10 @@ const WD=["So","Mo","Di","Mi","Do","Fr","Sa"];
 const lab=n=>{const dt=new Date(n.y,n.m-1,n.d);return WD[dt.getDay()]+" "+n.d+"."+n.m+"."};
 const col=l=>`var(--l${l})`;
 let data=[],sel=0,yest=null;
-const score=n=>Math.round(n.weather*($("noseason").checked?1:n.season));
+const score=n=>Math.round(n.weather*n.season);
 
 function render(){
   if(!data.length)return;
-  const useS=!$("noseason").checked;
   $("bars").innerHTML=data.map((n,i)=>{const s=score(n);
     return `<button class="bar" data-i="${i}" aria-pressed="${i===sel}" title="${lab(n)}: ${s}"><i style="height:${Math.max(2,s)}%;background:${col(level(s))}"></i><span>${i===0?"heute":lab(n).split(" ")[0]}</span></button>`}).join("");
   $("rows").innerHTML=data.map((n,i)=>{const s=score(n);
@@ -210,10 +206,9 @@ function render(){
   $("hScore").textContent=s+" / 100";
   $("hScore").style.color=level(s)?col(level(s)):"";
   $("hLvl").textContent=LV[level(s)];
-  $("hWhy").textContent=why(n,useS)+(useS&&n.season<.5&&n.weather>=40?` – das Wetter allein läge bei ${n.weather}.`:".");
+  $("hWhy").textContent=why(n)+(n.season<.5&&n.weather>=40?` – das Wetter allein läge bei ${n.weather}.`:".");
 }
 $("bars").addEventListener("click",e=>{const b=e.target.closest(".bar");if(b){sel=+b.dataset.i;render()}});
-$("noseason").addEventListener("change",()=>{try{localStorage.setItem("toad-noseason",$("noseason").checked?"1":"")}catch(e){}render()});
 
 async function load(){
   const lat=parseFloat($("lat").value.replace(",",".")),lon=parseFloat($("lon").value.replace(",","."));
@@ -236,8 +231,7 @@ async function load(){
   }catch(e){$("status").textContent="Wetterdaten nicht erreichbar ("+e.message+"). In App-Vorschauen sind Netzabrufe oft gesperrt: Seite im Browser über http(s) oder als lokale Datei am Rechner öffnen.";}
 }
 $("loc").addEventListener("submit",e=>{e.preventDefault();load()});
-try{const s=JSON.parse(localStorage.getItem("toad-loc")||"null");if(s){$("lat").value=s[0];$("lon").value=s[1]}
-  $("noseason").checked=!!localStorage.getItem("toad-noseason")}catch(e){}
+try{const s=JSON.parse(localStorage.getItem("toad-loc")||"null");if(s){$("lat").value=s[0];$("lon").value=s[1]}}catch(e){}
 if(typeof fetch!=="undefined"&&typeof document!=="undefined")load();
 }
 </script>

@@ -26,7 +26,7 @@ For each night, the evening window is 19–22 h and the night window is 18–02 
 | Moisture | Evening rain ≥ 0.5 mm counts fully, humidity ≥ 85 % nearly fully, and the score drops below 70 %. |
 | Frost | Night minimum below 1 °C: −40 %. |
 | First mild night | After at least two cold evenings (< 4 °C), a mild night gets a +25 % bonus, because that is when mass migration often starts. |
-| Season | Full weight from late February to mid-April and strongly reduced outside it. A checkbox can switch the season factor off to show the weather alone. |
+| Season | Full weight from late February to mid-April and strongly reduced outside it. The table also shows the weather score without the season factor. |
 
 Levels: 0–14 *kaum* (barely any), 15–39 *gering* (low), 40–69 *mittel* (moderate), 70–100 *stark* (strong).
 
