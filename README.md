@@ -12,10 +12,17 @@ The default location is Am Eulenhorst, Waldtrudering (48.1018 N, 11.7007 E). You
 
 Ground temperature on site can differ a lot from the forecast grid: a damp hollow or forest edge is often colder, a sheltered slope warmer. The **Temp.-Korrektur** field (whole degrees from −9 to +9, with − and + buttons) adds a fixed offset to every forecast temperature (evening, night minimum, soil) before scoring. To set it, measure the ground temperature on site on a few evenings and compare it with the model soil temperature, which the page shows next to the field. The browser remembers the value.
 
+### Install as an app
+
+The page is a PWA. At the bottom it shows how to add it to the home screen: an install button on Android and in desktop Chrome/Edge, and step-by-step instructions on the iPhone (Safari → Share → Add to Home Screen, with **Open as Web App** switched on). Installed, it opens without browser controls and shows the last loaded forecast when offline.
+
+On the iPhone the installed app has its own storage, separate from Safari, so set the temperature correction again inside the app.
+
 ## How it works
 
 - Everything runs in the browser: one static `index.html` with no build step, no backend and no API key.
 - Hourly forecasts come from the Open-Meteo `/v1/forecast` endpoint (in Germany its best-match model is DWD ICON). The data includes air temperature, relative humidity, precipitation and soil temperature.
+- `manifest.webmanifest`, `sw.js` and `icons/` make it installable. The service worker loads everything from the network first and falls back to the last saved copy when offline.
 - Open-Meteo sends permissive CORS headers, so the page can call it directly from GitHub Pages.
 
 ### The model

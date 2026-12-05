@@ -2,8 +2,16 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Cellipse%20cx%3D%2232%22%20cy%3D%2240%22%20rx%3D%2229%22%20ry%3D%2220%22%20fill%3D%22%238b6b3d%22%20stroke%3D%22%235b4422%22%20stroke-width%3D%223%22%2F%3E%3Ccircle%20cx%3D%2217%22%20cy%3D%2220%22%20r%3D%2211%22%20fill%3D%22%238b6b3d%22%20stroke%3D%22%235b4422%22%20stroke-width%3D%223%22%2F%3E%3Ccircle%20cx%3D%2247%22%20cy%3D%2220%22%20r%3D%2211%22%20fill%3D%22%238b6b3d%22%20stroke%3D%22%235b4422%22%20stroke-width%3D%223%22%2F%3E%3Ccircle%20cx%3D%2217%22%20cy%3D%2220%22%20r%3D%226%22%20fill%3D%22%231d1d1d%22%2F%3E%3Ccircle%20cx%3D%2247%22%20cy%3D%2220%22%20r%3D%226%22%20fill%3D%22%231d1d1d%22%2F%3E%3Ccircle%20cx%3D%2219%22%20cy%3D%2218%22%20r%3D%222%22%20fill%3D%22%23fff%22%2F%3E%3Ccircle%20cx%3D%2249%22%20cy%3D%2218%22%20r%3D%222%22%20fill%3D%22%23fff%22%2F%3E%3Cpath%20d%3D%22M12%2042%20Q32%2054%2052%2042%22%20fill%3D%22none%22%20stroke%3D%22%233a2a12%22%20stroke-width%3D%223.5%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="icons/toad.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon-180x180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Kröten">
+<meta name="theme-color" content="#eef1ec" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1714" media="(prefers-color-scheme: dark)">
 <title>Krötenwanderung Waldtrudering</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -20,7 +28,8 @@
 --l0:light-dark(#c9d2cc,#33423b);--l1:light-dark(#e6c66a,#b8973f);--l2:light-dark(#e0892e,#e0892e);--l3:light-dark(#c8102e,#ff4d63)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+html{background-color:var(--bg);overscroll-behavior:none}
+body{margin:0;min-height:100dvh;overscroll-behavior:none;background-color:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
 h1,h2,.big{font-family:"Barlow Condensed",Inter,sans-serif;line-height:1.05;text-wrap:balance;margin:0}
 .band{padding:clamp(24px,4vw,56px) max(5vw,16px);max-width:1240px;margin:0 auto}
 button,input{font:inherit;font-size:16px}
@@ -44,7 +53,7 @@ form.loc .step input{width:3.2em;border:0;border-radius:0;text-align:center;padd
 .step button:hover{background:color-mix(in srgb,var(--ink) 8%,transparent)}
 .soilhint{flex-basis:100%;font-size:13px;color:var(--mute);margin:2px 0 0;max-width:46em}
 </style>
-<header class="band top" style="padding-bottom:16px">
+<header class="band top" style="padding-bottom:16px;padding-top:max(clamp(24px,4vw,56px),calc(env(safe-area-inset-top) + 14px))">
   <div>
     <h1>Krötenwanderung Waldtrudering</h1>
     <p class="sub">Vorhersage für die Erdkröte, Nacht für Nacht, aus Open-Meteo (DWD ICON)</p>
@@ -55,9 +64,9 @@ form.loc .step input{width:3.2em;border:0;border-radius:0;text-align:center;padd
 .hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:24px;align-items:stretch}
 .sign{background:var(--card);border-radius:16px;padding:24px;border:1px solid var(--line)}
 .shead{display:flex;gap:20px;align-items:center}
-.sun{white-space:nowrap;display:flex;align-items:center;gap:6px;color:var(--mute);font-size:14px;margin-top:4px}
+.sun{display:flex;align-items:center;gap:6px;color:var(--mute);font-size:14px;margin-top:16px}
 .sun svg{width:22px;height:14px;flex:none}
-.sign .act{margin-top:16px;font-size:16px}
+.sign .act{margin-top:8px;font-size:16px}
 .shead>svg{flex:none;width:136px;height:119px}
 .big{font-size:clamp(44px,8vw,72px);font-weight:700}
 .lvl{font-weight:600;font-size:18px}
@@ -79,8 +88,7 @@ form.loc .step input{width:3.2em;border:0;border-radius:0;text-align:center;padd
 .bar{display:flex;flex-direction:column;justify-content:flex-end;height:100%;cursor:pointer;border:0;background:none;padding:0;color:var(--ink)}
 .bar i{display:block;border-radius:4px 4px 0 0;min-height:3px}
 .bar span{font-size:11px;color:var(--mute);text-align:center;margin-top:4px;white-space:nowrap;overflow:hidden}
-.bar small{display:block;height:14px;font-size:10px;color:var(--mute);text-align:center;white-space:nowrap;overflow:visible;line-height:14px}
-.bar.past small{display:flex;justify-content:flex-end}
+.bar small{display:flex;justify-content:center;height:14px;font-size:10px;color:var(--mute);text-align:center;white-space:nowrap;overflow:visible;line-height:14px}
 .bar.today small{color:var(--ink);font-weight:600}
 .bar.past i{opacity:.4}
 .bar.past{margin-right:6px;position:relative}
@@ -89,7 +97,8 @@ form.loc .step input{width:3.2em;border:0;border-radius:0;text-align:center;padd
 .leg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mute);margin-top:12px}
 .leg b{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
 .status{color:var(--mute);font-size:14px;min-height:1.5em;margin:0}
-@media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr)}.bar span{font-size:10px}}
+@media(max-width:920px){.hero{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){.bar span{font-size:10px}}
 @media(max-width:600px){.shead>svg{width:92px;height:80px}}
 </style>
 <section class="band" style="padding-top:0">
@@ -101,9 +110,9 @@ form.loc .step input{width:3.2em;border:0;border-radius:0;text-align:center;padd
           <div class="why" id="hDate" style="margin:0">Heute Nacht</div>
           <div class="big" id="hScore">–</div>
           <div class="lvl" id="hLvl"></div>
-          <div class="sun" id="hSun"></div>
         </div>
       </div>
+      <div class="sun" id="hSun"></div>
       <p class="act" id="hAct"></p>
       <p class="why" id="hWhy"></p>
     </div>
@@ -113,6 +122,7 @@ form.loc .step input{width:3.2em;border:0;border-radius:0;text-align:center;padd
       <div class="leg">
         <span><b style="background:var(--l0)"></b>kaum</span><span><b style="background:var(--l1)"></b>gering</span>
         <span><b style="background:var(--l2)"></b>mittel</span><span><b style="background:var(--l3)"></b>stark</span>
+        <span id="barsMore"></span>
       </div>
     </div>
   </div>
@@ -169,6 +179,44 @@ details li{margin:4px 0}
     </ul>
     <p class="why">Faustregeln nach NABU und Deutscher Wildtier Stiftung, nicht kalibriert. Wenn du eigene Zählungen hast, lassen sich die Schwellen daran anpassen.</p>
   </details>
+</section>
+
+<style>
+.inst{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px;max-width:760px;display:flex;gap:18px;align-items:flex-start}
+.inst img{width:56px;height:56px;border-radius:13px;flex:none}
+.inst h2{font-size:24px;margin-bottom:6px}
+.inst ol,.inst ul{margin:8px 0 0;padding-left:1.3em}.inst li{margin:3px 0}
+.inst [hidden]{display:none}
+.ibtn{min-height:44px;padding:8px 18px;border-radius:8px;border:0;background:var(--ink);color:var(--bg);font-weight:600;cursor:pointer;margin-top:8px}
+.share{display:inline-block;width:14px;height:17px;vertical-align:-3px}
+</style>
+<section class="band" style="padding-top:0;padding-bottom:max(clamp(24px,4vw,56px),calc(env(safe-area-inset-bottom) + 16px))" id="install">
+  <div class="inst">
+    <img src="icons/apple-touch-icon-180x180.png" alt="">
+    <div>
+      <h2>Als App auf den Startbildschirm</h2>
+      <p class="why" id="iDone" hidden>Läuft bereits als App vom Startbildschirm.</p>
+      <div id="iPrompt" hidden>
+        <p class="why">Die Vorhersage mit einem Tipp öffnen, ohne Browserleiste. Die Seite funktioniert dann auch ohne Netz mit den zuletzt geladenen Daten.</p>
+        <button class="ibtn" type="button" id="iBtn">Zum Startbildschirm hinzufügen</button>
+      </div>
+      <div id="iIos" hidden>
+        <ol>
+          <li>Diese Seite in <b>Safari</b> öffnen, unter genau dieser Adresse: <b>www.hohenegger.eu/toadz/</b></li>
+          <li>Unten auf <b>Teilen</b> <svg class="share" viewBox="0 0 14 17" aria-hidden="true"><path d="M7 1v10M3.5 4.5 7 1l3.5 3.5M4 7H1.5v9h11V7H10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg> tippen, dann <b>Zum Home-Bildschirm</b>.</li>
+          <li>Den Schalter <b>Als Web-App öffnen</b> einschalten und <b>Hinzufügen</b> tippen.</li>
+        </ol>
+        <p class="why">Die App hat auf dem iPhone ihren eigenen Speicher. Eine Temperatur-Korrektur oder andere Koordinaten bitte in der App noch einmal einstellen.</p>
+      </div>
+      <div id="iOther" hidden>
+        <ul>
+          <li><b>Android (Chrome):</b> Menü ⋮ öffnen, dann <b>App installieren</b> oder <b>Zum Startbildschirm hinzufügen</b>.</li>
+          <li><b>Computer (Chrome, Edge):</b> auf das Installieren-Symbol rechts in der Adressleiste klicken.</li>
+          <li><b>Mac (Safari):</b> Menü <b>Ablage</b>, dann <b>Zum Dock hinzufügen</b>.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
 </section>
 
 <script>
@@ -262,7 +310,7 @@ const ACT=["Entwarnung: kaum Kröten unterwegs, keine besondere Vorsicht nötig.
   "Wenig los. Einzelne Tiere sind möglich, an den Laichgewässern aufmerksam fahren.",
   "Vorsicht: Kröten unterwegs. Langsam fahren und auf die Straße achten.",
   "Achtung, starke Wanderung! Am Waldrand und an Teichen nur im Schritttempo fahren, viele Kröten auf der Straße."];
-let sun={},data=[],view=[],tIdx=0,sel=-1,yest=null,raw=null,stamp="";
+let lastNB=0,sun={},data=[],view=[],tIdx=0,sel=-1,yest=null,raw=null,stamp="";
 const getDT=()=>{const v=parseInt(String($("dt").value).replace("−","-"),10);return Number.isFinite(v)?clamp(v,-9,9):0};
 const SOILTXT="Tipp: Entscheidend ist die Temperatur am Boden, und die weicht vor Ort oft vom Modell ab. Abends vor Ort am Boden messen und die Differenz zur Modell-Bodentemperatur als Korrektur eintragen.";
 function compute(){
@@ -283,7 +331,9 @@ const score=n=>Math.round(n.weather*n.season);
 function render(){
   if(!data.length)return;
   const tag=i=>i===tIdx?"heute":(yest&&i===0)?"gestern":"";
-  $("bars").innerHTML=view.map((n,i)=>{const s=score(n),cls=i===tIdx?"today":(yest&&i===0)?"past":"";
+  const maxB=Math.max(6,Math.floor(($("bars").clientWidth||600)/38)),nB=Math.min(view.length,maxB);lastNB=nB;
+  $("barsMore").textContent=nB<view.length?"Weitere Nächte in der Tabelle unten.":"";
+  $("bars").innerHTML=view.slice(0,nB).map((n,i)=>{const s=score(n),cls=i===tIdx?"today":(yest&&i===0)?"past":"";
     return `<button class="bar ${cls}" data-i="${i}" aria-pressed="${i===sel}" title="${tag(i)||lab(n)}: ${s}"><i style="height:${Math.max(2,s)}%;background:${col(level(s))}"></i><span>${lab(n).split(" ")[0]}</span><small>${tag(i)}</small></button>`}).join("");
   $("rows").innerHTML=view.map((n,i)=>{const s=score(n),cls=[i===sel?"sel":"",(yest&&i===0)?"past":""].join(" ");
     return `<tr class="${cls}"><td>${i===tIdx?"Heute":(yest&&i===0)?"Gestern":lab(n)}</td><td>${n.sunset||"–"}</td><td>${fmt(n.eve)}</td><td>${fmt(n.tmin)}</td><td>${fmt(n.rain)}</td><td>${fmt(n.hum,0)}</td><td>${fmt(n.soil)}</td><td>${n.weather}</td><td><span class="dot" style="background:${col(level(s))}"></span>${s}</td></tr>`}).join("");
@@ -300,6 +350,7 @@ function render(){
   $("hAct").style.color=L===0?"var(--ok)":L===3?"var(--l3)":"";
   $("hWhy").textContent=why(n)+(n.season<.5&&n.weather>=40?` – das Wetter allein läge bei ${n.weather}.`:".");
 }
+if(typeof ResizeObserver!=="undefined")new ResizeObserver(()=>{if(view.length&&Math.min(view.length,Math.max(6,Math.floor($("bars").clientWidth/38)))!==lastNB)render()}).observe($("bars"));
 $("bars").addEventListener("click",e=>{const b=e.target.closest(".bar");if(b){sel=+b.dataset.i;render()}});
 
 async function load(){
@@ -330,6 +381,22 @@ $("dtDown").addEventListener("click",()=>setDT(getDT()-1));
 try{const s=JSON.parse(localStorage.getItem("toad-loc2")||"null");if(s){$("lat").value=s[0];$("lon").value=s[1]}
   const d=Math.round(clamp(parseFloat(localStorage.getItem("toad-dt"))||0,-9,9));$("dt").value=d>0?"+"+d:String(d);}catch(e){}
 if(typeof fetch!=="undefined"&&typeof document!=="undefined")load();
+
+// ---- Installation als App ----
+const standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+const isIos=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+let deferred=null;
+function showInstall(){
+  $("iDone").hidden=!standalone;
+  $("iPrompt").hidden=standalone||!deferred;
+  $("iIos").hidden=standalone||!!deferred||!isIos;
+  $("iOther").hidden=standalone||!!deferred||isIos;
+}
+addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferred=e;showInstall()});
+addEventListener("appinstalled",()=>{deferred=null;showInstall()});
+$("iBtn").addEventListener("click",async()=>{if(!deferred)return;deferred.prompt();await deferred.userChoice;deferred=null;showInstall()});
+showInstall();
+if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
 }
 </script>
 </body>
