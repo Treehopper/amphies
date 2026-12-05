@@ -16,13 +16,14 @@ Ground temperature on site can differ a lot from the forecast grid: a damp hollo
 
 The page is a PWA. At the bottom it shows how to add it to the home screen: an install button on Android and in desktop Chrome/Edge, and step-by-step instructions on the iPhone (Safari → Share → Add to Home Screen, with **Open as Web App** switched on). Installed, it opens without browser controls and shows the last loaded forecast when offline.
 
-On the iPhone the installed app has its own storage, separate from Safari, so set the temperature correction again inside the app.
+Settings that differ from the defaults are kept in the address, e.g. `#dt=-2` or `#dt=-2&lat=48.2&lon=11.7`, so a link or bookmark carries them. On the iPhone the installed app has its own storage, separate from Safari, so the address is the only way to take settings along: while it contains settings, the page leaves out the manifest on iOS, and Safari then installs the app with the full address.
 
 ## How it works
 
 - Everything runs in the browser: one static `index.html` with no build step, no backend and no API key.
 - Hourly forecasts come from the Open-Meteo `/v1/forecast` endpoint (in Germany its best-match model is DWD ICON). The data includes air temperature, relative humidity, precipitation and soil temperature.
 - `manifest.webmanifest`, `sw.js` and `icons/` make it installable. The service worker loads everything from the network first and falls back to the last saved copy when offline.
+- Times are requested in UTC (`timeformat=unixtime`) and converted to German time in the browser. Open-Meteo applies a single UTC offset to a whole response, so local times would be off by an hour across the switch to summer time.
 - Open-Meteo sends permissive CORS headers, so the page can call it directly from GitHub Pages.
 
 ### The model

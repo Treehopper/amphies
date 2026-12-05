@@ -5,7 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="icon" href="icons/toad.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon-180x180.png">
-<link rel="manifest" href="manifest.webmanifest">
+<script>
+/* Manifest nur einbinden, wenn keine Einstellungen in der Adresse stehen oder es kein iPhone/iPad ist:
+   iOS startet eine Home-Bildschirm-App sonst unter start_url und verliert #dt=…&lat=…&lon=… */
+(function(){var h=new URLSearchParams(location.hash.slice(1));var has=h.has("dt")||h.has("lat")||h.has("lon");
+var ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+if(ios&&has)return;var l=document.createElement("link");l.rel="manifest";l.href="manifest.webmanifest";document.head.appendChild(l)})();
+</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -68,7 +74,8 @@ form.loc .step input{width:3.2em;border:0;border-radius:0;text-align:center;padd
 .sun svg{width:22px;height:14px;flex:none}
 .sign .act{margin-top:8px;font-size:16px}
 .shead>svg{flex:none;width:136px;height:119px}
-.big{font-size:clamp(44px,8vw,72px);font-weight:700}
+.sign{container-type:inline-size}
+.big{font-size:clamp(40px,14cqi,72px);font-weight:700;white-space:nowrap}
 .lvl{font-weight:600;font-size:18px}
 .why{color:var(--mute);font-size:14px;margin:6px 0 0}
 .act{font-weight:600;margin:8px 0 0;font-size:15px}
@@ -202,11 +209,11 @@ details li{margin:4px 0}
       </div>
       <div id="iIos" hidden>
         <ol>
-          <li>Diese Seite in <b>Safari</b> öffnen, unter genau dieser Adresse: <b>www.hohenegger.eu/toadz/</b></li>
+          <li>Diese Seite in <b>Safari</b> öffnen, unter genau dieser Adresse: <b id="iUrl" style="overflow-wrap:anywhere">www.hohenegger.eu/toadz/</b></li>
           <li>Unten auf <b>Teilen</b> <svg class="share" viewBox="0 0 14 17" aria-hidden="true"><path d="M7 1v10M3.5 4.5 7 1l3.5 3.5M4 7H1.5v9h11V7H10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg> tippen, dann <b>Zum Home-Bildschirm</b>.</li>
           <li>Den Schalter <b>Als Web-App öffnen</b> einschalten und <b>Hinzufügen</b> tippen.</li>
         </ol>
-        <p class="why">Die App hat auf dem iPhone ihren eigenen Speicher. Eine Temperatur-Korrektur oder andere Koordinaten bitte in der App noch einmal einstellen.</p>
+        <p class="why">Eine Temperatur-Korrektur oder andere Koordinaten vorher einstellen: Sie stehen dann in der Adresse und werden in die App übernommen.</p>
       </div>
       <div id="iOther" hidden>
         <ul>
@@ -230,23 +237,28 @@ function seasonFactor(m,d){
   if(m===4)return d<=15?1:.6; if(m===5)return .2; if(m===9||m===10)return .15; return .05}
 function level(s){return s>=70?3:s>=40?2:s>=15?1:0}
 const LV=["kaum Wanderung","geringe Wanderung","mittlere Wanderung","starke Wanderung"];
-function nights(h,dT=0,sun={}){
-  const out=[];const T=h.time;
+// Zeiten kommen als Unix-Sekunden in UTC: dort sind die Stunden lückenlos, auch über die Zeitumstellung.
+// Umgerechnet in deutsche Zeit wird nur für Datum und Anzeige.
+const TZ="Europe/Berlin";
+const _p=new Intl.DateTimeFormat("en-CA",{timeZone:TZ,year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"});
+function local(u){const o={};for(const x of _p.formatToParts(new Date(u*1000)))o[x.type]=x.value;
+  return {date:`${o.year}-${o.month}-${o.day}`,hh:+o.hour,mm:+o.minute,hm:`${o.hour}:${o.minute}`}}
+function nights(h,dT=0,sunsets=[]){
+  const out=[];const T=h.time;if(!T||!T.length)return out;
   const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:NaN;
-  for(let i=0;i<T.length;i++){
-    if(!T[i].endsWith("T00:00"))continue;
-    const date=T[i].slice(0,10),ss=sun[date]||null;
-    // Fenster beginnt eine Stunde vor Sonnenuntergang (gerundet auf volle Stunde)
-    let S=19;if(ss){const [hh,mm]=ss.split(":").map(Number);S=hh+(mm>=30?1:0)}
-    const st=i+S-1;if(st+8>=T.length)continue;
+  for(const ss of sunsets){
+    if(!ss)continue;
+    // Fenster beginnt eine Stunde vor Sonnenuntergang (auf volle Stunde gerundet)
+    const S=Math.round(ss/3600)*3600,st=(S-3600-T[0])/3600;
+    if(st<0||st+8>=T.length||st!==Math.floor(st))continue;
     const sl=(a,b,k)=>h[k].slice(st+a,st+b).filter(v=>v!=null);
     const eve=avg(sl(0,4,"temperature_2m"))+dT;
     const tmin=Math.min(...sl(0,9,"temperature_2m"))+dT;
     const rain=sl(0,9,"precipitation").reduce((x,y)=>x+y,0);
     const hum=avg(sl(0,6,"relative_humidity_2m"));
     const soil=h.soil_temperature_0cm?avg(sl(0,4,"soil_temperature_0cm"))+dT:NaN;
-    const [y,m,d]=date.split("-").map(Number);
-    out.push({date,y,m,d,eve,tmin,rain,hum,soil,sunset:ss,from:S-1,to:S+3,end:(S+8)%24});
+    const L=local(ss),date=L.date,[y,m,d]=date.split("-").map(Number);
+    out.push({date,y,m,d,eve,tmin,rain,hum,soil,sunset:L.hm,sunsetU:ss,from:local(S-3600).hh,to:local(S+3*3600).hh});
   }
   out.forEach((n,k)=>{
     const prev=out.slice(Math.max(0,k-2),k);
@@ -268,7 +280,7 @@ function why(n){
   if(n.season<.5)r.push("außerhalb der Wanderzeit");
   return r.join(", ");
 }
-window.__toad={tempScore,moistScore,seasonFactor,nights,level};
+window.__toad={tempScore,moistScore,seasonFactor,nights,level,local};
 
 // ---- UI ----
 const $=id=>document.getElementById(id);
@@ -305,20 +317,21 @@ const HOP=`<ellipse cx="52" cy="90" rx="26" ry="3.5" fill="#000" opacity=".15"/>
 const DISC=c=>`<circle cx="55" cy="50" r="47" style="fill:color-mix(in srgb,${c} 16%,#fff)"/>`;
 const ICON=[DISC("var(--ok)")+SLEEP, DISC("var(--l1)")+AWAKE, DISC("var(--l2)")+HOP, DISC("var(--l3)")+HOP];
 const ICOL=["var(--ok)","var(--l1)","var(--l2)","var(--l3)"];
-const startTime=ss=>{if(!ss)return"";let [h,m]=ss.split(":").map(Number);let t=h*60+m-30;t=Math.round(t/5)*5;return `${Math.floor(t/60)}:${String(t%60).padStart(2,"0")}`};
+const startTime=u=>{if(!u)return"";const t=Math.round((u-1800)/300)*300;return local(t).hm};
 const ACT=["Entwarnung: kaum Kröten unterwegs, keine besondere Vorsicht nötig.",
   "Wenig los. Einzelne Tiere sind möglich, an den Laichgewässern aufmerksam fahren.",
   "Vorsicht: Kröten unterwegs. Langsam fahren und auf die Straße achten.",
   "Achtung, starke Wanderung! Am Waldrand und an Teichen nur im Schritttempo fahren, viele Kröten auf der Straße."];
-let lastNB=0,sun={},data=[],view=[],tIdx=0,sel=-1,yest=null,raw=null,stamp="";
+let lastNB=0,sun=[],data=[],view=[],tIdx=0,sel=-1,yest=null,raw=null,stamp="";
 const getDT=()=>{const v=parseInt(String($("dt").value).replace("−","-"),10);return Number.isFinite(v)?clamp(v,-9,9):0};
 const SOILTXT="Tipp: Entscheidend ist die Temperatur am Boden, und die weicht vor Ort oft vom Modell ab. Abends vor Ort am Boden messen und die Differenz zur Modell-Bodentemperatur als Korrektur eintragen.";
 function compute(){
   if(!raw)return;
   const dT=getDT(),all=nights(raw,dT,sun);
-  const now=new Date(),ds=x=>`${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,"0")}-${String(x.getDate()).padStart(2,"0")}`;
-  data=all.filter(n=>n.date>=ds(now));
-  yest=all.find(n=>n.date===ds(new Date(now.getFullYear(),now.getMonth(),now.getDate()-1)))||null;
+  // „Heute Nacht“ wechselt erst um 5 Uhr morgens: um 1 Uhr nachts gilt noch die laufende Nacht.
+  const nowU=Date.now()/1000,today=local(nowU-5*3600).date,yday=local(nowU-29*3600).date;
+  data=all.filter(n=>n.date>=today);
+  yest=all.find(n=>n.date===yday)||null;
   view=yest?[yest,...data]:data.slice();tIdx=yest?1:0;
   if(sel<0||sel>=view.length)sel=tIdx;
   const t0=data[0],ms=t0&&Number.isFinite(t0.soil)?t0.soil-dT:NaN;
@@ -334,17 +347,17 @@ function render(){
   const maxB=Math.max(6,Math.floor(($("bars").clientWidth||600)/38)),nB=Math.min(view.length,maxB);lastNB=nB;
   $("barsMore").textContent=nB<view.length?"Weitere Nächte in der Tabelle unten.":"";
   $("bars").innerHTML=view.slice(0,nB).map((n,i)=>{const s=score(n),cls=i===tIdx?"today":(yest&&i===0)?"past":"";
-    return `<button class="bar ${cls}" data-i="${i}" aria-pressed="${i===sel}" title="${tag(i)||lab(n)}: ${s}"><i style="height:${Math.max(2,s)}%;background:${col(level(s))}"></i><span>${lab(n).split(" ")[0]}</span><small>${tag(i)}</small></button>`}).join("");
+    return `<button class="bar ${cls}" data-i="${i}" aria-pressed="${i===sel}" title="${tag(i)||lab(n)}: ${s}"><i style="height:calc((100% - 36px) * ${Math.max(2,s)/100});background:${col(level(s))}"></i><span>${lab(n).split(" ")[0]}</span><small>${tag(i)}</small></button>`}).join("");
   $("rows").innerHTML=view.map((n,i)=>{const s=score(n),cls=[i===sel?"sel":"",(yest&&i===0)?"past":""].join(" ");
     return `<tr class="${cls}"><td>${i===tIdx?"Heute":(yest&&i===0)?"Gestern":lab(n)}</td><td>${n.sunset||"–"}</td><td>${fmt(n.eve)}</td><td>${fmt(n.tmin)}</td><td>${fmt(n.rain)}</td><td>${fmt(n.hum,0)}</td><td>${fmt(n.soil)}</td><td>${n.weather}</td><td><span class="dot" style="background:${col(level(s))}"></span>${s}</td></tr>`}).join("");
   const n=view[sel],s=score(n);
   $("hDate").textContent=sel===tIdx?"Heute Nacht":(yest&&sel===0)?"Letzte Nacht ("+lab(n)+")":"Nacht ab "+lab(n);
   $("hScore").textContent=s+" / 100";
-  $("hScore").style.color=level(s)?col(level(s)):"";
+  $("hScore").style.color=level(s)===3?col(3):"";
   const L=level(s);$("hLvl").textContent=LV[L];
   $("hIcon").innerHTML=ICON[L];$("hIcon").style.color=ICOL[L];$("hIcon").setAttribute("aria-label",LV[L]);
   document.querySelector(".sign").dataset.l=L;
-  const go=startTime(n.sunset);
+  const go=startTime(n.sunsetU);
   $("hSun").innerHTML=n.sunset?`<svg viewBox="0 0 22 14" aria-hidden="true"><path d="M4 11a7 7 0 0 1 14 0" fill="var(--l1)"/><path d="M1 12.5h20" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>Sonnenuntergang ${n.sunset} Uhr`:"";
   $("hAct").textContent=ACT[L]+(L>=2&&go?` Erste Kröten ab etwa ${go} Uhr, kurz vor Sonnenuntergang.`:"");
   $("hAct").style.color=L===0?"var(--ok)":L===3?"var(--l3)":"";
@@ -357,13 +370,14 @@ async function load(){
   const lat=parseFloat($("lat").value.replace(",",".")),lon=parseFloat($("lon").value.replace(",","."));
   if(!Number.isFinite(lat)||!Number.isFinite(lon)){$("status").textContent="Bitte gültige Koordinaten eingeben.";return}
   try{localStorage.setItem("toad-loc2",JSON.stringify([lat,lon]))}catch(e){}
+  writeHash();
   $("status").textContent="Lade Wetterdaten …";
   const u="https://api.open-meteo.com/v1/forecast?latitude="+lat+"&longitude="+lon+
-    "&hourly=temperature_2m,relative_humidity_2m,precipitation,soil_temperature_0cm&daily=sunset&timezone=Europe%2FBerlin&forecast_days=14&past_days=2";
+    "&hourly=temperature_2m,relative_humidity_2m,precipitation,soil_temperature_0cm&daily=sunset&timezone=GMT&timeformat=unixtime&forecast_days=15&past_days=3";
   try{
     const r=await fetch(u);if(!r.ok)throw new Error("HTTP "+r.status);
     const j=await r.json();
-    raw=j.hourly;sun={};(j.daily&&j.daily.time||[]).forEach((d,k)=>{const v=j.daily.sunset[k];if(v)sun[d]=v.slice(11,16)});sel=-1;lastLoc=locKey();loadedAt=Date.now();
+    raw=j.hourly;sun=(j.daily&&j.daily.sunset)||[];sel=-1;lastLoc=locKey();loadedAt=Date.now();
     stamp=`Stand ${new Date().toLocaleString("de-DE",{dateStyle:"short",timeStyle:"short"})} · ${fmt(lat,3)}, ${fmt(lon,3)} · Daten: Open-Meteo.com (CC BY 4.0)`;
     compute();
   }catch(e){$("status").textContent="Wetterdaten nicht erreichbar ("+e.message+"). In App-Vorschauen sind Netzabrufe oft gesperrt: Seite im Browser über http(s) oder als lokale Datei am Rechner öffnen.";}
@@ -372,19 +386,50 @@ $("loc").addEventListener("submit",e=>{e.preventDefault();load()});
 let lastLoc="";const locKey=()=>$("lat").value.trim()+"|"+$("lon").value.trim();
 ["lat","lon"].forEach(id=>$(id).addEventListener("change",()=>{if(locKey()!==lastLoc)load()}));
 let loadedAt=0;document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&Date.now()-loadedAt>3600e3)load()});
-const setDT=v=>{v=clamp(v,-9,9);$("dt").value=v>0?"+"+v:String(v);try{localStorage.setItem("toad-dt",String(v))}catch(e){}compute()};
-$("dt").addEventListener("input",()=>{try{localStorage.setItem("toad-dt",String(getDT()))}catch(e){}compute()});
+const showDT=v=>{$("dt").value=v>0?"+"+v:String(v)};
+const setDT=v=>{v=clamp(v,-9,9);showDT(v);try{localStorage.setItem("toad-dt",String(v))}catch(e){}writeHash();compute()};
+$("dt").addEventListener("input",()=>{try{localStorage.setItem("toad-dt",String(getDT()))}catch(e){}writeHash();compute()});
 $("dt").addEventListener("change",()=>setDT(getDT()));
 $("dt").addEventListener("keydown",e=>{if(e.key==="ArrowUp"||e.key==="ArrowDown"){e.preventDefault();setDT(getDT()+(e.key==="ArrowUp"?1:-1))}});
 $("dtUp").addEventListener("click",()=>setDT(getDT()+1));
 $("dtDown").addEventListener("click",()=>setDT(getDT()-1));
-try{const s=JSON.parse(localStorage.getItem("toad-loc2")||"null");if(s){$("lat").value=s[0];$("lon").value=s[1]}
-  const d=Math.round(clamp(parseFloat(localStorage.getItem("toad-dt"))||0,-9,9));$("dt").value=d>0?"+"+d:String(d);}catch(e){}
+// Einstellungen: zuerst aus der Adresse (#dt=…&lat=…&lon=…), sonst aus dem Browser-Speicher.
+// Die Adresse ist der einzige Weg, sie auf dem iPhone in die Home-Bildschirm-App mitzunehmen.
+const DEF={lat:"48.1018",lon:"11.7007"};
+function fromHash(){
+  const h=new URLSearchParams(location.hash.slice(1)),o={};
+  const lat=parseFloat(h.get("lat")),lon=parseFloat(h.get("lon")),dt=parseInt(h.get("dt"),10);
+  if(Number.isFinite(lat)&&Number.isFinite(lon)&&Math.abs(lat)<=90&&Math.abs(lon)<=180){o.lat=String(lat);o.lon=String(lon)}
+  if(Number.isFinite(dt))o.dt=clamp(dt,-9,9);
+  return Object.keys(o).length?o:null;
+}
+function applySettings(o){
+  if(o.lat){$("lat").value=o.lat;$("lon").value=o.lon;try{localStorage.setItem("toad-loc2",JSON.stringify([+o.lat,+o.lon]))}catch(e){}}
+  if(o.dt!==undefined){showDT(o.dt);try{localStorage.setItem("toad-dt",String(o.dt))}catch(e){}}
+}
+function writeHash(){
+  const p=new URLSearchParams(),lat=parseFloat($("lat").value.replace(",",".")),lon=parseFloat($("lon").value.replace(",",".")),dt=getDT();
+  if(dt)p.set("dt",String(dt));
+  if(Number.isFinite(lat)&&Number.isFinite(lon)&&(lat.toFixed(4)!==(+DEF.lat).toFixed(4)||lon.toFixed(4)!==(+DEF.lon).toFixed(4))){p.set("lat",String(+lat.toFixed(4)));p.set("lon",String(+lon.toFixed(4)))}
+  const h=p.toString();
+  const u=document.getElementById("iUrl");if(u&&location.protocol.startsWith("http"))u.textContent=location.host+location.pathname+(h?"#"+h:"");
+  if(h!==location.hash.slice(1))history.replaceState(null,"",location.pathname+location.search+(h?"#"+h:""));
+  // iOS: ohne Manifest übernimmt die Home-Bildschirm-App die aktuelle Adresse samt Einstellungen
+  if(IOS){const l=document.querySelector('link[rel="manifest"]');
+    if(h&&l)l.remove();
+    if(!h&&!l){const n=document.createElement("link");n.rel="manifest";n.href="manifest.webmanifest";document.head.appendChild(n)}}
+}
+const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+{const h=fromHash();
+ if(h)applySettings(h);
+ else try{const s=JSON.parse(localStorage.getItem("toad-loc2")||"null");if(s){$("lat").value=s[0];$("lon").value=s[1]}
+   showDT(Math.round(clamp(parseFloat(localStorage.getItem("toad-dt"))||0,-9,9)));}catch(e){}}
+addEventListener("hashchange",()=>{const h=fromHash();if(!h)return;const before=locKey();applySettings(h);if(locKey()!==before)load();else{writeHash();compute()}});
 if(typeof fetch!=="undefined"&&typeof document!=="undefined")load();
 
 // ---- Installation als App ----
 const standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
-const isIos=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+const isIos=IOS;
 let deferred=null;
 function showInstall(){
   $("iDone").hidden=!standalone;
