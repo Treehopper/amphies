@@ -1,4 +1,6 @@
-# Krötenwanderung Waldtrudering – Toad Migration Forecast
+# Amphies – Krötenwanderung Waldtrudering
+
+Toad migration forecast. Installed on the home screen, the app is called **Amphies** (for amphibians); inside, the page is about *Krötenwanderung* (toad migration).
 
 A single-page forecast of common toad (*Bufo bufo*) migration nights for Waldtrudering in eastern Munich (around Am Eulenhorst), using live weather data from [Open-Meteo](https://open-meteo.com/). The page is in German.
 
@@ -6,7 +8,7 @@ It scores each of the next 14 nights from 0 to 100, based on evening temperature
 
 ## Use it
 
-Open the GitHub Pages site: <https://www.hohenegger.eu/toadz/>
+Open the GitHub Pages site: <https://www.hohenegger.eu/amphies/>
 
 The default location is Am Eulenhorst, Waldtrudering (48.1018 N, 11.7007 E). You can enter other coordinates on the page, and your browser remembers them.
 
