@@ -36,6 +36,12 @@ h1{font-size:clamp(32px,6vw,52px);font-weight:700}
 form.loc{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end}
 form.loc label{display:flex;flex-direction:column;font-size:13px;color:var(--mute)}
 form.loc input{width:7.5em;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+.dtw{display:flex;flex-direction:column;font-size:13px;color:var(--mute)}
+.step{display:flex;align-items:stretch;border:1px solid var(--line);border-radius:8px;background:var(--card);overflow:hidden}
+form.loc .step input{width:3.2em;border:0;border-radius:0;text-align:center;padding:8px 2px;background:none}
+.step button{width:44px;min-height:44px;border:0;background:none;color:var(--ink);font-size:20px;font-weight:600;cursor:pointer}
+.step button:hover{background:color-mix(in srgb,var(--ink) 8%,transparent)}
+.soilhint{flex-basis:100%;font-size:13px;color:var(--mute);margin:2px 0 0;max-width:46em}
 .btn{min-height:44px;padding:8px 16px;border-radius:8px;border:0;background:var(--ink);color:var(--bg);font-weight:600;cursor:pointer}
 </style>
 <header class="band top">
@@ -46,8 +52,10 @@ form.loc input{width:7.5em;min-height:44px;padding:8px 10px;border:1px solid var
   <form class="loc" id="loc">
     <label>Breite<input id="lat" inputmode="decimal" value="48.1018"></label>
     <label>Länge<input id="lon" inputmode="decimal" value="11.7007"></label>
-    <label title="Wird auf alle Temperaturen addiert, z. B. −1,5 für eine kalte Senke oder +1 für einen geschützten Hang">Temp.-Korrektur °C<input id="dt" type="number" step="0.5" min="-10" max="10" value="0"></label>
+    <div class="dtw"><label for="dt">Temp.-Korrektur °C</label>
+      <div class="step"><button type="button" id="dtDown" aria-label="Korrektur um 1 °C senken">−</button><input id="dt" inputmode="numeric" maxlength="2" value="0" aria-describedby="soilHint"><button type="button" id="dtUp" aria-label="Korrektur um 1 °C erhöhen">+</button></div></div>
     <button class="btn" type="submit">Aktualisieren</button>
+    <p class="soilhint" id="soilHint">Tipp: Entscheidend ist die Temperatur am Boden, und die weicht am Zaun oft vom Modell ab. Abends am Zaun am Boden messen und die Differenz zur Modell-Bodentemperatur als Korrektur eintragen.</p>
   </form>
 </header>
 
@@ -134,7 +142,7 @@ details li{margin:4px 0}
       <li><b>Feuchte:</b> Regen am Abend zählt voll, hohe Luftfeuchte (≥ 85 %) fast voll, unter 70 % deutlich weniger.</li>
       <li><b>Frost:</b> fällt die Nacht unter 1 °C, bricht die Wanderung meist früh ab (Abschlag 40 %).</li>
       <li><b>Erste warme Nacht:</b> nach mindestens zwei kalten Nächten (Abend unter 4 °C) gibt es einen Bonus, weil dann oft viele Tiere gleichzeitig loslaufen.</li>
-      <li><b>Temperatur-Korrektur:</b> Der Wert wird auf alle vorhergesagten Temperaturen (Abend, Minimum, Boden) addiert, bevor gerechnet wird. So lässt sich ausgleichen, dass es am Zaun, etwa in einer feuchten Senke oder am Waldrand, kälter oder wärmer ist als im Modellgitter. Am besten ein paar Abende selbst messen und mit der Spalte „Abend“ vergleichen.</li>
+      <li><b>Temperatur-Korrektur:</b> Der Wert wird auf alle vorhergesagten Temperaturen (Abend, Minimum, Boden) addiert, bevor gerechnet wird. So lässt sich ausgleichen, dass es am Zaun, etwa in einer feuchten Senke oder am Waldrand, kälter oder wärmer ist als im Modellgitter. Am besten an ein paar Abenden am Zaun die Bodentemperatur messen, mit der Spalte „Boden“ (ohne Korrektur) vergleichen und die mittlere Differenz in ganzen Grad eintragen.</li>
       <li><b>Saison:</b> Hauptzeit Ende Februar bis Mitte April (im Münchner Osten meist März). Außerhalb davon wird stark abgeschwächt.</li>
     </ul>
     <p class="why">Faustregeln nach NABU und Deutscher Wildtier Stiftung, nicht kalibriert. Wenn du Zählungen vom Zaun hast, lassen sich die Schwellen daran anpassen.</p>
@@ -205,14 +213,17 @@ const ACT=["Entwarnung: kaum Kröten unterwegs, keine besondere Vorsicht nötig.
   "Vorsicht: Kröten unterwegs. Langsam fahren und Eimer am Zaun kontrollieren.",
   "Achtung, starke Wanderung! Zaun und Eimer abends und morgens leeren, Straße am Teich nur im Schritttempo."];
 let data=[],sel=0,yest=null,raw=null,stamp="";
-const getDT=()=>{const v=parseFloat(String($("dt").value).replace(",","."));return Number.isFinite(v)?clamp(v,-10,10):0};
+const getDT=()=>{const v=parseInt(String($("dt").value).replace("−","-"),10);return Number.isFinite(v)?clamp(v,-9,9):0};
+const SOILTXT="Tipp: Entscheidend ist die Temperatur am Boden, und die weicht am Zaun oft vom Modell ab. Abends am Zaun am Boden messen und die Differenz zur Modell-Bodentemperatur als Korrektur eintragen.";
 function compute(){
   if(!raw)return;
   const dT=getDT(),all=nights(raw,dT);
   const now=new Date(),ds=x=>`${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,"0")}-${String(x.getDate()).padStart(2,"0")}`;
   data=all.filter(n=>n.date>=ds(now));sel=Math.min(sel,Math.max(0,data.length-1));
   yest=all.find(n=>n.date===ds(new Date(now.getFullYear(),now.getMonth(),now.getDate()-1)))||null;
-  $("status").textContent=stamp+(dT?` · Temperatur korrigiert um ${dT>0?"+":"−"}${fmt(Math.abs(dT))} °C`:"");
+  const t0=data[0],ms=t0&&Number.isFinite(t0.soil)?t0.soil-dT:NaN;
+  $("soilHint").textContent=SOILTXT+(Number.isFinite(ms)?` Modell-Boden heute Abend (19–22 Uhr): ${fmt(ms)} °C.`:"");
+  $("status").textContent=stamp+(dT?` · Temperatur korrigiert um ${dT>0?"+":"−"}${Math.abs(dT)} °C`:"");
   render();
 }
 const score=n=>Math.round(n.weather*n.season);
@@ -255,9 +266,14 @@ async function load(){
   }catch(e){$("status").textContent="Wetterdaten nicht erreichbar ("+e.message+"). In App-Vorschauen sind Netzabrufe oft gesperrt: Seite im Browser über http(s) oder als lokale Datei am Rechner öffnen.";}
 }
 $("loc").addEventListener("submit",e=>{e.preventDefault();load()});
+const setDT=v=>{v=clamp(v,-9,9);$("dt").value=v>0?"+"+v:String(v);try{localStorage.setItem("toad-dt",String(v))}catch(e){}compute()};
 $("dt").addEventListener("input",()=>{try{localStorage.setItem("toad-dt",String(getDT()))}catch(e){}compute()});
+$("dt").addEventListener("change",()=>setDT(getDT()));
+$("dt").addEventListener("keydown",e=>{if(e.key==="ArrowUp"||e.key==="ArrowDown"){e.preventDefault();setDT(getDT()+(e.key==="ArrowUp"?1:-1))}});
+$("dtUp").addEventListener("click",()=>setDT(getDT()+1));
+$("dtDown").addEventListener("click",()=>setDT(getDT()-1));
 try{const s=JSON.parse(localStorage.getItem("toad-loc2")||"null");if(s){$("lat").value=s[0];$("lon").value=s[1]}
-  const d=localStorage.getItem("toad-dt");if(d)$("dt").value=d;}catch(e){}
+  const d=Math.round(clamp(parseFloat(localStorage.getItem("toad-dt"))||0,-9,9));$("dt").value=d>0?"+"+d:String(d);}catch(e){}
 if(typeof fetch!=="undefined"&&typeof document!=="undefined")load();
 }
 </script>
