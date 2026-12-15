@@ -1,8 +1,8 @@
-# Amphies – Krötenwanderung Waldtrudering
+# Amphies – Krötenwanderung
 
 Toad migration forecast. Installed on the home screen, the app is called **Amphies** (for amphibians); inside, the page is about *Krötenwanderung* (toad migration).
 
-A single-page forecast of common toad (*Bufo bufo*) migration nights for Waldtrudering in eastern Munich (around Am Eulenhorst), using live weather data from [Open-Meteo](https://open-meteo.com/). The page is in German.
+A single-page forecast of common toad (*Bufo bufo*) migration nights for your current location or a saved place, using live weather data from [Open-Meteo](https://open-meteo.com/). The page is in German.
 
 It scores each of the next 14 nights from 0 to 100, based on evening temperature, rain, humidity, night frost and the time of year, so people know on which nights many toads will be on the move.
 
@@ -10,7 +10,15 @@ It scores each of the next 14 nights from 0 to 100, based on evening temperature
 
 Open the GitHub Pages site: <https://www.hohenegger.eu/amphies/>
 
-The default location is Am Eulenhorst, Waldtrudering (48.1018 N, 11.7007 E). You can enter other coordinates on the page, and your browser remembers them.
+By default the forecast is for the current location (GPS). On first open the browser asks for permission. GPS fixes are rounded to two decimals (about 1 km), which is enough for the weather grid and lets the offline copy match again. If GPS fails, the page uses the last known position; if there is none, it asks you to choose a place.
+
+Under **Ort** you can also keep a list of fixed places, which the browser remembers:
+
+- **Search** for a town or municipality (Open-Meteo geocoding; place names only, no street addresses).
+- **+ Aktuelle Position als Ort speichern** saves a fresh, more precise GPS fix under a name, e.g. while standing at the toad fence.
+- **Koordinaten eingeben** adds a place from latitude and longitude.
+
+Tap a place to use it, × deletes it. "Aktueller Standort" switches back to GPS.
 
 Ground temperature on site can differ a lot from the forecast grid: a damp hollow or forest edge is often colder, a sheltered slope warmer. The **Bodentemperatur-Korrektur** field (directly below tonight's forecast) (whole degrees from −9 to +9, with − and + buttons) adds a fixed offset to every forecast temperature (evening, night minimum, soil) before scoring. To set it, measure the ground temperature on site on a few evenings and compare it with the model soil temperature, which the page shows next to the field. The browser remembers the value.
 
@@ -18,14 +26,14 @@ Ground temperature on site can differ a lot from the forecast grid: a damp hollo
 
 The page is a PWA. At the bottom it shows how to add it to the home screen: an install button on Android and in desktop Chrome/Edge, and step-by-step instructions on the iPhone (Safari → Share → Add to Home Screen, with **Open as Web App** switched on). Installed, it opens without browser controls and shows the last loaded forecast when offline.
 
-Settings that differ from the defaults are kept in the address, e.g. `#dt=-2` or `#dt=-2&lat=48.2&lon=11.7`, so a link or bookmark carries them. On the iPhone the installed app has its own storage, separate from Safari, so the address is the only way to take settings along: while it contains settings, the page leaves out the manifest on iOS, and Safari then installs the app with the full address.
+Settings that differ from the defaults are kept in the address, e.g. `#dt=-2` or `#dt=-2&lat=48.2&lon=11.7&name=Krötenzaun`, so a link or bookmark carries them. A fixed place is in the address; without `lat`/`lon` the page uses the current location. Opening a link with a place adds it to the list. On the iPhone the installed app has its own storage, separate from Safari, so the address is the only way to take settings along: while it contains settings, the page leaves out the manifest on iOS, and Safari then installs the app with the full address.
 
 ## How it works
 
 - Everything runs in the browser: one static `index.html` with no build step, no backend and no API key.
 - Hourly forecasts come from the Open-Meteo `/v1/forecast` endpoint (in Germany its best-match model is DWD ICON). The data includes air temperature, relative humidity, precipitation and soil temperature.
 - `manifest.webmanifest`, `sw.js` and `icons/` make it installable. The service worker loads everything from the network first and falls back to the last saved copy when offline.
-- Times are requested in UTC (`timeformat=unixtime`) and converted to German time in the browser. Open-Meteo applies a single UTC offset to a whole response, so local times would be off by an hour across the switch to summer time.
+- Times are requested in UTC (`timeformat=unixtime`) and converted to the device's time zone in the browser. Open-Meteo applies a single UTC offset to a whole response, so local times would be off by an hour across the switch to summer time.
 - Open-Meteo sends permissive CORS headers, so the page can call it directly from GitHub Pages.
 
 ### The model
@@ -51,7 +59,7 @@ The thresholds are rules of thumb from NABU and Deutsche Wildtier Stiftung and a
 3. Under **Build and deployment**, choose **Deploy from a branch**, select `main` and `/ (root)`, and save.
 4. After a minute or two, the site is live at `https://<your-user>.github.io/<repo-name>/`.
 
-To change the default location, edit the `value` attributes of the `lat` and `lon` inputs in `index.html`.
+To open the page for a fixed place, link to it with `#lat=…&lon=…&name=…`.
 
 ## Data and attribution
 
