@@ -30,7 +30,7 @@ self.addEventListener("fetch", e => {
   const req = e.request;
   if (req.method !== "GET") return;
   const url = new URL(req.url);
-  if (url.hostname === "api.open-meteo.com") {
+  if (url.hostname === "api.open-meteo.com" || url.hostname === "ensemble-api.open-meteo.com") {
     e.respondWith(networkFirst(req, DATA));
   } else if (req.mode === "navigate") {
     e.respondWith(networkFirst(req, SHELL, "./"));

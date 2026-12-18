@@ -22,6 +22,15 @@ Tap a place to use it, × deletes it. "Aktueller Standort" switches back to GPS.
 
 Ground temperature on site can differ a lot from the forecast grid: a damp hollow or forest edge is often colder, a sheltered slope warmer. The **Bodentemperatur-Korrektur** field (directly below tonight's forecast) (whole degrees from −9 to +9, with − and + buttons) adds a fixed offset to every forecast temperature (evening, night minimum, soil) before scoring. To set it, measure the ground temperature on site on a few evenings and compare it with the model soil temperature, which the page shows next to the field. The browser remembers the value.
 
+### How sure is the forecast?
+
+- **Lead time:** tonight and tomorrow are reliable, days 3–5 fairly certain, and from day 6 on only a trend. Later bars are drawn paler, and the table marks those nights *Tendenz*.
+- **Ensemble:** the page also loads the 40 runs of the DWD ensemble (ICON-EPS, via Open-Meteo's ensemble API) and scores each run on its own. The column *Chance ≥ mittel* shows the share of runs that give at least a moderate migration. Hover over it to see the range (10th–90th percentile). The ensemble covers about a week.
+
+### Own observations (calibration)
+
+The morning after, tap *gestern* in the bar strip and record how many toads were out: *keine*, *wenige*, *viele* or *sehr viele* (none, few, many, a lot). You can record tonight as well. The page stores the night's weather values and score, including the current soil temperature correction. Under **Eigene Beobachtungen** it compares each record with the forecast level (kaum, gering, mittel, stark) and counts how often the model was right, too high or too low. You can download the records as CSV. They stay on the device; on the iPhone, Safari and the installed app have separate storage.
+
 ### Install as an app
 
 The page is a PWA. At the bottom it shows how to add it to the home screen: an install button on Android and in desktop Chrome/Edge, and step-by-step instructions on the iPhone (Safari → Share → Add to Home Screen, with **Open as Web App** switched on). Installed, it opens without browser controls and shows the last loaded forecast when offline.
