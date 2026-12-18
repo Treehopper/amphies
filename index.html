@@ -207,8 +207,9 @@ form.loc button{min-height:44px;padding:8px 16px;border-radius:8px;border:0;back
 <style>
 table{width:100%;border-collapse:collapse;background:var(--card);border-radius:12px;overflow:hidden}
 th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
-th{font-size:13px;color:var(--mute);font-weight:500}
-th:first-child,td:first-child{text-align:left}
+th{font-size:13px;color:var(--mute);font-weight:500;white-space:normal;vertical-align:bottom;line-height:1.25}
+.tend{display:block;font-size:11px;color:var(--mute);line-height:1.1}
+th:first-child,td:first-child{text-align:left;width:1%}
 tr.past td{color:var(--mute)}
 tr.sel td{background:color-mix(in srgb,var(--toad) 14%,transparent)}
 .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
@@ -218,7 +219,7 @@ h2.t{font-size:28px;margin-bottom:12px}
 <section class="band" style="padding-top:0">
   <h2 class="t">Nacht für Nacht</h2>
   <div class="scroll"><table>
-    <thead><tr><th>Nacht</th><th>Sonnen&shy;untergang</th><th>Abend °C</th><th>Min. °C</th><th>Regen mm</th><th>Feuchte %</th><th>Boden °C</th><th>Wetter</th><th>Prognose</th><th>Chance ≥ mittel</th><th>Beobachtet</th></tr></thead>
+    <thead><tr><th>Nacht</th><th>Chance ≥ mittel</th><th>Sonnen&shy;untergang</th><th>Abend °C</th><th>Min. °C</th><th>Regen mm</th><th>Feuchte %</th><th>Boden °C</th><th>Wetter</th><th>Prognose</th><th>Beobachtet</th></tr></thead>
     <tbody id="rows"></tbody>
   </table></div>
   <p class="why">Die Wanderung beginnt kurz vor Sonnenuntergang, deshalb richten sich die Zeitfenster danach. Abend = Durchschnitt der vier Stunden ab einer Stunde vor Sonnenuntergang. Min. = tiefste Temperatur, Regen = Regenmenge insgesamt, beide über neun Stunden ab einer Stunde vor Sonnenuntergang. Die erste, blasse Zeile ist die vergangene Nacht zum Vergleich. „Wetter“ ist die Eignung ohne Jahreszeit, „Prognose“ mit Saisonfaktor. „Chance ≥ mittel“: Anteil der 40 Läufe des DWD-Ensembles (ICON-EPS), die mindestens eine mittlere Wanderung ergeben; reicht etwa eine Woche weit. Ab dem dritten Tag wird die Vorhersage unsicherer, ab dem sechsten ist sie nur noch eine Tendenz.</p>
@@ -469,7 +470,7 @@ function render(){
   $("bars").innerHTML=view.slice(0,nB).map((n,i)=>{const s=score(n),cls=(i===tIdx?"today":(yest&&i===0)?"past":"")+(i>tIdx?" c"+conf(i-tIdx):"");
     return `<button class="bar ${cls}" data-i="${i}" aria-pressed="${i===sel}" title="${tag(i)||lab(n)}: ${s}"><i style="height:calc((100% - 36px) * ${Math.max(2,s)/100});background:${col(level(s))}"></i><span>${lab(n).split(" ")[0]}</span><small>${tag(i)}</small></button>`}).join("");
   $("rows").innerHTML=view.map((n,i)=>{const s=score(n),cls=[i===sel?"sel":"",(yest&&i===0)?"past":""].join(" ");
-    return `<tr class="${cls}"><td>${i===tIdx?"Heute":(yest&&i===0)?"Gestern":lab(n)+(conf(i-tIdx)===2?" <small style=\"color:var(--mute)\">Tendenz</small>":"")}</td><td>${n.sunset||"–"}</td><td>${fmt(n.eve)}</td><td>${fmt(n.tmin)}</td><td>${fmt(n.rain)}</td><td>${fmt(n.hum,0)}</td><td>${fmt(n.soil)}</td><td>${n.weather}</td><td><span class="dot" style="background:${col(level(s))}"></span>${s}</td><td>${EP[n.date]?`<span title="Spanne ${EP[n.date].lo}–${EP[n.date].hi} Punkte">${Math.round(100*EP[n.date].hit/EP[n.date].n)} %</span>`:"–"}</td><td>${canObs(n)?obsSelect(n,`data-od="${n.date}"`):""}</td></tr>`}).join("");
+    return `<tr class="${cls}"><td>${i===tIdx?"Heute":(yest&&i===0)?"Gestern":lab(n)+(conf(i-tIdx)===2?"<small class=\"tend\">Tendenz</small>":"")}</td><td>${EP[n.date]?`<span title="Spanne ${EP[n.date].lo}–${EP[n.date].hi} Punkte">${Math.round(100*EP[n.date].hit/EP[n.date].n)} %</span>`:"–"}</td><td>${n.sunset||"–"}</td><td>${fmt(n.eve)}</td><td>${fmt(n.tmin)}</td><td>${fmt(n.rain)}</td><td>${fmt(n.hum,0)}</td><td>${fmt(n.soil)}</td><td>${n.weather}</td><td><span class="dot" style="background:${col(level(s))}"></span>${s}</td><td>${canObs(n)?obsSelect(n,`data-od="${n.date}"`):""}</td></tr>`}).join("");
   const n=view[sel],s=score(n);
   $("hDate").textContent=sel===tIdx?"Heute Nacht":(yest&&sel===0)?"Letzte Nacht ("+lab(n)+")":"Nacht ab "+lab(n);
   $("hScore").textContent=s+" / 100";
