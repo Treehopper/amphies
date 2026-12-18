@@ -15,7 +15,8 @@ By default the forecast is for the current location (GPS). On first open the bro
 Under **Ort** you can also keep a list of fixed places, which the browser remembers:
 
 - **Search** for a town or municipality (Open-Meteo geocoding; place names only, no street addresses).
-- **+ Aktuelle Position als Ort speichern** saves a fresh, more precise GPS fix under a name, e.g. while standing at the toad fence.
+- **+ Wo ich gerade bin als Ort merken** (or *hier merken* next to the place name at the top) saves a fresh, more precise GPS fix (four decimals, with the reported accuracy) for a spot without a place name, e.g. a pond in the middle of nowhere. The name is pre-filled as *Fundort* plus the date and can be changed. GPS works without mobile data. Back home, pick the place from the list to check its forecast.
+- **Link teilen** (at the top, for a saved place) shares or copies a link to that place, so it can be opened on another device such as the computer at home.
 - **Koordinaten eingeben** adds a place from latitude and longitude.
 
 Tap a place to use it, × deletes it. "Aktueller Standort" switches back to GPS.

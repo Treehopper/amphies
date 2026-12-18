@@ -184,6 +184,10 @@ form.loc label{display:flex;flex-direction:column;font-size:13px;color:var(--mut
 form.loc input{width:7.5em}form.loc input#cName{width:12em}
 form.loc button{min-height:44px;padding:8px 16px;border-radius:8px;border:0;background:var(--ink);color:var(--bg);font-weight:600;cursor:pointer}
 .locmsg:empty{display:none}
+.gpsf{padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);margin:0}
+.gpsf .s{flex-basis:100%;margin:0;font-size:13px;color:var(--mute)}
+.gpsf input#gName{width:14em}
+form.loc .link{background:none;color:var(--ink);font-weight:400;padding:8px 4px}
 </style>
 <section class="band" style="padding-top:0" id="ort">
   <h2 class="t" style="font-size:22px">Ort</h2>
@@ -191,7 +195,13 @@ form.loc button{min-height:44px;padding:8px 16px;border-radius:8px;border:0;back
     <div class="places" id="places" role="radiogroup" aria-label="Ort für die Vorhersage"></div>
     <input id="q" type="search" placeholder="Ort suchen, z. B. Stadt oder Gemeinde" autocomplete="off" aria-label="Ort suchen">
     <div class="res" id="res"></div>
-    <button class="dash" type="button" id="saveGps">+ Aktuelle Position als Ort speichern</button>
+    <button class="dash" type="button" id="saveGps">+ Wo ich gerade bin als Ort merken</button>
+    <form class="loc gpsf" id="gpsForm" hidden>
+      <p class="s" id="gpsInfo" role="status"></p>
+      <label>Name<input id="gName" autocomplete="off"></label>
+      <button type="submit">Merken</button>
+      <button type="button" class="link" id="gpsCancel">Abbrechen</button>
+    </form>
     <details>
       <summary>Koordinaten eingeben</summary>
       <form class="loc" id="loc">
@@ -639,19 +649,28 @@ try{const v=parseFloat(localStorage.getItem("toad-dt"));if(fin(v)&&v)storeDT(cla
 // GPS für die Vorhersage auf zwei Nachkommastellen (gut 1 km): reicht für das Wettermodell und trifft die Offline-Kopie wieder.
 // Zum Speichern eines Orts frisch und genauer.
 function gps(save){return new Promise((ok,no)=>{if(!navigator.geolocation)return no(new Error("kein GPS"));const d=save?4:2;
-  navigator.geolocation.getCurrentPosition(p=>ok({lat:+p.coords.latitude.toFixed(d),lon:+p.coords.longitude.toFixed(d)}),no,
+  navigator.geolocation.getCurrentPosition(p=>ok({lat:+p.coords.latitude.toFixed(d),lon:+p.coords.longitude.toFixed(d),acc:p.coords.accuracy}),no,
     save?{timeout:20000,maximumAge:0,enableHighAccuracy:true}:{timeout:10000,maximumAge:600000})})}
 async function where(){
   const pl=activePlace();if(pl)return {lat:pl.lat,lon:pl.lon,label:pl.name};
-  try{const c=await gps();P.gps=c;savePlaces();return {...c,label:"Aktueller Standort"}}
+  try{const c=await gps();P.gps={lat:c.lat,lon:c.lon};savePlaces();return {...c,label:"Aktueller Standort"}}
   catch(e){return P.gps?{...P.gps,label:"Letzter bekannter Standort",note:"GPS nicht verfügbar"}:null}
 }
 function showWhere(label){
-  $("where").innerHTML=`Ort: ${esc(label)} · <button type="button" class="link" id="whereBtn">ändern</button>`;
+  $("where").innerHTML=`Ort: ${esc(label)} · <button type="button" class="link" id="whereBtn">ändern</button> · `
+    +(activePlace()?`<button type="button" class="link" id="shareBtn">Link teilen</button>`:`<button type="button" class="link" id="hereBtn">hier merken</button>`);
   document.title="Krötenwanderung"+(P.active==="gps"?"":" · "+label);
   $("dtFor").textContent="für "+label;
 }
-$("where").addEventListener("click",e=>{if(e.target.id==="whereBtn")$("ort").scrollIntoView({behavior:"smooth"})});
+$("where").addEventListener("click",e=>{const id=e.target.id;
+  if(id==="whereBtn")$("ort").scrollIntoView({behavior:"smooth"});
+  if(id==="hereBtn"){$("ort").scrollIntoView({behavior:"smooth"});startSave()}
+  if(id==="shareBtn")share()});
+// Link auf den gewählten Ort, z. B. um ihn zu Hause am Rechner zu öffnen
+async function share(){const pl=activePlace();if(!pl)return;const url=location.href;
+  try{if(navigator.share){await navigator.share({title:"Krötenwanderung · "+pl.name,url});return}
+    await navigator.clipboard.writeText(url);$("status").textContent="Link kopiert: "+url}
+  catch(e){if(e&&e.name!=="AbortError")prompt("Link zu diesem Ort:",url)}}
 function renderPlaces(){
   const row=(id,a,b,del)=>`<label class="place${P.active===id?" sel":""}"><input type="radio" name="ploc" value="${id}"${P.active===id?" checked":""}><span><span class="t">${esc(a)}</span><span class="s">${esc(b)}</span></span>${del?`<button type="button" data-del="${id}" aria-label="${esc(a)} löschen">×</button>`:""}</label>`;
   $("places").innerHTML=row("gps","Aktueller Standort","Folgt dem Gerät (GPS)"+(P.gps?` · zuletzt ${fmt(P.gps.lat,2)}, ${fmt(P.gps.lon,2)}`:"")+(P.gpsDT?` · Korrektur ${P.gpsDT>0?"+":"−"}${Math.abs(P.gpsDT)} °C`:""),false)
@@ -705,13 +724,23 @@ $("q").addEventListener("input",()=>{clearTimeout(qT);const q=$("q").value.trim(
 $("res").addEventListener("click",e=>{const b=e.target.closest("[data-i]");if(!b)return;const r=results[+b.dataset.i];
   const pl=addPlace(r.name,[r.admin1,r.country].filter(Boolean).join(", "),r.latitude,r.longitude);
   results=[];$("res").innerHTML="";$("q").value="";choose(pl.id)});
-$("saveGps").addEventListener("click",async()=>{
-  $("locMsg").textContent="Position wird bestimmt …";
-  try{const c=await gps(true);$("locMsg").textContent="";
-    const n=prompt("Name für diesen Ort (z. B. Krötenzaun, Teich):","");
-    if(!n||!n.trim())return;
-    const pl=addPlace(n.trim(),"GPS-Position",c.lat,c.lon);choose(pl.id)}
-  catch(e){$("locMsg").textContent="Position nicht verfügbar. Standortfreigabe für diese Seite erlauben oder einen Ort suchen."}});
+// Ort merken, wo man gerade steht: Position sofort bestimmen (geht auch ohne Netz), Name ist vorgeschlagen und änderbar
+let here=null;
+function startSave(){
+  const d=new Date();$("gName").value=`Fundort ${d.getDate()}.${d.getMonth()+1}.`;
+  $("gpsForm").hidden=false;$("saveGps").hidden=true;$("locMsg").textContent="";$("gpsInfo").textContent="Position wird bestimmt …";
+  const p=here=gps(true);
+  p.then(c=>{if(here===p)$("gpsInfo").textContent=`Position: ${fmt(c.lat,4)}, ${fmt(c.lon,4)}`+(fin(c.acc)?` (auf etwa ${Math.round(c.acc)} m genau)`:"")},
+    ()=>{if(here===p)$("gpsInfo").textContent="Position nicht verfügbar. Standortfreigabe für diese Seite erlauben, oder unten die Koordinaten eingeben."});
+}
+const endSave=()=>{here=null;$("gpsForm").hidden=true;$("saveGps").hidden=false};
+$("saveGps").addEventListener("click",startSave);
+$("gpsCancel").addEventListener("click",endSave);
+$("gpsForm").addEventListener("submit",async e=>{e.preventDefault();if(!here)return;
+  let c;try{c=await here}catch(err){return}
+  const name=$("gName").value.trim()||$("gName").placeholder||"Fundort",old=P.places.length,pl=addPlace(name,"GPS-Position",c.lat,c.lon);endSave();choose(pl.id);
+  $("locMsg").textContent=P.places.length>old?`„${pl.name}“ gemerkt. Der Ort bleibt in der Liste, auch für die Vorhersage von zu Hause. Über „Link teilen“ oben lässt er sich auf einem anderen Gerät öffnen.`
+    :`Diese Position ist schon als „${pl.name}“ gespeichert.`});
 $("loc").addEventListener("submit",e=>{e.preventDefault();
   const lat=parseFloat($("lat").value.replace(",",".")),lon=parseFloat($("lon").value.replace(",","."));
   if(!fin(lat)||!fin(lon)||Math.abs(lat)>90||Math.abs(lon)>180){$("locMsg").textContent="Bitte gültige Koordinaten eingeben (Breite −90 bis 90, Länge −180 bis 180).";return}
