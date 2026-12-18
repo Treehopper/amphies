@@ -327,9 +327,10 @@ details li{margin:4px 0}
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 function tempScore(t){if(t<4)return 0;if(t<5)return .15;if(t<7)return .15+(t-5)*.2;if(t<10)return .55+(t-7)*.15;return 1}
 function moistScore(rain,hum){if(rain>=.5)return 1;if(rain>0||hum>=85)return .85;if(hum>=70)return .65;return .4}
+// Winterruhe (November bis Mitte Januar) und Sommer: keine Wanderung, egal wie das Wetter ist
 function seasonFactor(m,d){
-  if(m===1)return .05; if(m===2)return d<15?.4:.8; if(m===3)return 1;
-  if(m===4)return d<=15?1:.6; if(m===5)return .2; if(m===9||m===10)return .15; return .05}
+  if(m===1)return d<15?0:.05; if(m===2)return d<15?.4:.8; if(m===3)return 1;
+  if(m===4)return d<=15?1:.6; if(m===5)return .2; if(m===9||m===10)return .15; return 0}
 function level(s){return s>=70?3:s>=40?2:s>=15?1:0}
 const LV=["kaum Wanderung","geringe Wanderung","mittlere Wanderung","starke Wanderung"];
 // Zeiten kommen als Unix-Sekunden in UTC: dort sind die Stunden lückenlos, auch über die Zeitumstellung.

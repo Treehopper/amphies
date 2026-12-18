@@ -59,7 +59,7 @@ Toads set off at dusk, shortly before sunset, so the time windows follow the sun
 | Moisture | Evening rain ≥ 0.5 mm counts fully, humidity ≥ 85 % nearly fully, and the score drops below 70 %. |
 | Frost | Night minimum below 1 °C: −40 %. |
 | First mild night | After two cold evenings, a mild night (≥ 5 °C) gets a bonus of up to +25 %, because that is when mass migration often starts. The bonus is full when both previous evenings were below 3 °C and fades out linearly up to 5 °C. A hard cut-off made a warmer temperature correction lower the score in some cases. |
-| Season | Full weight from late February to mid-April and strongly reduced outside it. The table also shows the weather score without the season factor. |
+| Season | Full weight from late February to mid-April, strongly reduced in late January, May, September and October, and zero from November to mid-January and from June to August: no migration then, however good the weather. The table also shows the weather score without the season factor. |
 
 Levels: 0–14 *kaum* (barely any), 15–39 *gering* (low), 40–69 *mittel* (moderate), 70–100 *stark* (strong).
 
