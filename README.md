@@ -20,7 +20,7 @@ Under **Ort** you can also keep a list of fixed places, which the browser rememb
 
 Tap a place to use it, × deletes it. "Aktueller Standort" switches back to GPS.
 
-Ground temperature on site can differ a lot from the forecast grid: a damp hollow or forest edge is often colder, a sheltered slope warmer. The **Bodentemperatur-Korrektur** field (directly below tonight's forecast) (whole degrees from −9 to +9, with − and + buttons) adds a fixed offset to every forecast temperature (evening, night minimum, soil) before scoring. To set it, measure the ground temperature on site on a few evenings and compare it with the model soil temperature, which the page shows next to the field. The browser remembers the value.
+Ground temperature on site can differ a lot from the forecast grid: a damp hollow or forest edge is often colder, a sheltered slope warmer. The **Bodentemperatur-Korrektur** field (directly below tonight's forecast) (whole degrees from −9 to +9, with − and + buttons) adds a fixed offset to every forecast temperature (evening, night minimum, soil) before scoring. To set it, measure the ground temperature on site on a few evenings and compare it with the model soil temperature, which the page shows next to the field. The value is stored per place: every saved place and the current location (GPS) have their own correction, and the place list shows it. When you switch places, the field switches with it.
 
 ### How sure is the forecast?
 

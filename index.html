@@ -53,6 +53,7 @@ h1{font-size:clamp(32px,6vw,52px);font-weight:700}
 .hcol{display:flex;flex-direction:column;gap:12px}
 .corr{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 18px}
 .dtw{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;font-size:15px;font-weight:600}
+.dtfor{display:block;font-size:13px;font-weight:400;color:var(--mute)}
 .corr .soilhint{margin:8px 0 0}
 .step{display:flex;align-items:stretch;border:1px solid var(--line);border-radius:8px;background:var(--card);overflow:hidden}
 .step input{width:3.2em;min-height:44px;color:var(--ink);font-weight:600;border:0;border-radius:0;text-align:center;padding:8px 2px;background:none}
@@ -142,7 +143,7 @@ h1{font-size:clamp(32px,6vw,52px);font-weight:700}
       <div class="obs" id="hObs"></div>
     </div>
     <div class="corr">
-      <div class="dtw"><label for="dt">Bodentemperatur-Korrektur °C</label>
+      <div class="dtw"><label for="dt">Bodentemperatur-Korrektur °C<span class="dtfor" id="dtFor"></span></label>
         <div class="step"><button type="button" id="dtDown" aria-label="Korrektur um 1 °C senken">−</button><input id="dt" inputmode="numeric" maxlength="2" value="0" aria-describedby="soilHint"><button type="button" id="dtUp" aria-label="Korrektur um 1 °C erhöhen">+</button></div></div>
       <p class="soilhint" id="soilHint"></p>
     </div>
@@ -267,7 +268,7 @@ details li{margin:4px 0}
       <li><b>Feuchte:</b> Regen am Abend zählt voll, hohe Luftfeuchte (≥ 85 %) fast voll, unter 70 % deutlich weniger.</li>
       <li><b>Frost:</b> fällt die Nacht unter 1 °C, bricht die Wanderung meist früh ab (Abschlag 40 %).</li>
       <li><b>Erste warme Nacht:</b> nach zwei kalten Nächten gibt es einen Bonus von bis zu 25 %, weil dann oft viele Tiere gleichzeitig loslaufen. Voll gilt er, wenn beide Nächte am Abend unter 3 °C lagen, ab 5 °C entfällt er, dazwischen anteilig.</li>
-      <li><b>Bodentemperatur-Korrektur:</b> Der Wert wird auf alle vorhergesagten Temperaturen (Abend, Minimum, Boden) addiert, bevor gerechnet wird. So lässt sich ausgleichen, dass es vor Ort, etwa in einer feuchten Senke oder am Waldrand, kälter oder wärmer ist als im Modellgitter. Am besten an ein paar Abenden vor Ort die Bodentemperatur messen, mit der Spalte „Boden“ (ohne Korrektur) vergleichen und die mittlere Differenz in ganzen Grad eintragen.</li>
+      <li><b>Bodentemperatur-Korrektur:</b> Der Wert wird auf alle vorhergesagten Temperaturen (Abend, Minimum, Boden) addiert, bevor gerechnet wird. So lässt sich ausgleichen, dass es vor Ort, etwa in einer feuchten Senke oder am Waldrand, kälter oder wärmer ist als im Modellgitter. Am besten an ein paar Abenden vor Ort die Bodentemperatur messen, mit der Spalte „Boden“ (ohne Korrektur) vergleichen und die mittlere Differenz in ganzen Grad eintragen. Die Korrektur gilt jeweils für den gewählten Ort; jeder gespeicherte Ort und der aktuelle Standort haben ihre eigene.</li>
       <li><b>Saison:</b> Hauptzeit Ende Februar bis Mitte April (in Mitteleuropa meist März). Außerhalb davon wird stark abgeschwächt.</li>
     </ul>
     <p class="why">Faustregeln nach NABU und Deutscher Wildtier Stiftung, nicht kalibriert. Wenn du eigene Zählungen hast, lassen sich die Schwellen daran anpassen.</p>
@@ -535,9 +536,9 @@ $("obsCsv").addEventListener("click",()=>{
 renderObs();
 
 // ---- Orte ----
-// Gespeichert: {active:"gps"|Orts-ID, places:[{id,name,sub,lat,lon}], gps:letzte GPS-Position}
+// Gespeichert: {active:"gps"|Orts-ID, places:[{id,name,sub,lat,lon,dT}], gps:letzte GPS-Position, gpsDT:Korrektur für den aktuellen Standort}
 const PKEY="toad-places",fin=Number.isFinite;
-let P={active:"gps",places:[],gps:null};
+let P={active:"gps",places:[],gps:null,gpsDT:0};
 function mkPlace(name,sub,lat,lon){return {id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),name,sub,lat:+lat.toFixed(4),lon:+lon.toFixed(4)}}
 // Gleiche Koordinaten (auf vier Stellen) ergeben keinen zweiten Eintrag
 function addPlace(name,sub,lat,lon){const r=x=>+x.toFixed(4);let pl=P.places.find(x=>x.lat===r(lat)&&x.lon===r(lon));
@@ -548,6 +549,8 @@ try{const o=JSON.parse(localStorage.getItem(PKEY)||"null");
     P.places=o.places.filter(x=>x&&typeof x.id==="string"&&typeof x.name==="string"&&fin(x.lat)&&fin(x.lon));
     P.active=P.places.some(x=>x.id===o.active)?o.active:"gps";
     if(o.gps&&fin(o.gps.lat)&&fin(o.gps.lon))P.gps={lat:o.gps.lat,lon:o.gps.lon};
+    P.places.forEach(x=>{x.dT=fin(x.dT)?clamp(Math.round(x.dT),-9,9):0});
+    P.gpsDT=fin(o.gpsDT)?clamp(Math.round(o.gpsDT),-9,9):0;
   }else{
     // Umzug aus der alten Speicherung (nur Koordinaten); der frühere Standard Am Eulenhorst wird nicht übernommen
     const s=JSON.parse(localStorage.getItem("toad-loc2")||"null");
@@ -556,6 +559,11 @@ try{const o=JSON.parse(localStorage.getItem(PKEY)||"null");
   }
 }catch(e){}
 const activePlace=()=>P.places.find(x=>x.id===P.active)||null;
+// Bodentemperatur-Korrektur je Ort; der aktuelle Standort hat eine eigene
+const placeDT=()=>{const pl=activePlace();return pl?pl.dT||0:P.gpsDT||0};
+function storeDT(v){const pl=activePlace();if(pl)pl.dT=v;else P.gpsDT=v;savePlaces()}
+// Umzug: die frühere, für alle Orte gemeinsame Korrektur gilt ab jetzt für den gerade gewählten Ort
+try{const v=parseFloat(localStorage.getItem("toad-dt"));if(fin(v)&&v)storeDT(clamp(Math.round(v),-9,9));localStorage.removeItem("toad-dt")}catch(e){}
 // GPS für die Vorhersage auf zwei Nachkommastellen (gut 1 km): reicht für das Wettermodell und trifft die Offline-Kopie wieder.
 // Zum Speichern eines Orts frisch und genauer.
 function gps(save){return new Promise((ok,no)=>{if(!navigator.geolocation)return no(new Error("kein GPS"));const d=save?4:2;
@@ -569,14 +577,15 @@ async function where(){
 function showWhere(label){
   $("where").innerHTML=`Ort: ${esc(label)} · <button type="button" class="link" id="whereBtn">ändern</button>`;
   document.title="Krötenwanderung"+(P.active==="gps"?"":" · "+label);
+  $("dtFor").textContent="für "+label;
 }
 $("where").addEventListener("click",e=>{if(e.target.id==="whereBtn")$("ort").scrollIntoView({behavior:"smooth"})});
 function renderPlaces(){
   const row=(id,a,b,del)=>`<label class="place${P.active===id?" sel":""}"><input type="radio" name="ploc" value="${id}"${P.active===id?" checked":""}><span><span class="t">${esc(a)}</span><span class="s">${esc(b)}</span></span>${del?`<button type="button" data-del="${id}" aria-label="${esc(a)} löschen">×</button>`:""}</label>`;
-  $("places").innerHTML=row("gps","Aktueller Standort","Folgt dem Gerät (GPS)"+(P.gps?` · zuletzt ${fmt(P.gps.lat,2)}, ${fmt(P.gps.lon,2)}`:""),false)
-    +P.places.map(pl=>row(pl.id,pl.name,(pl.sub?pl.sub+" · ":"")+fmt(pl.lat,3)+", "+fmt(pl.lon,3),true)).join("");
+  $("places").innerHTML=row("gps","Aktueller Standort","Folgt dem Gerät (GPS)"+(P.gps?` · zuletzt ${fmt(P.gps.lat,2)}, ${fmt(P.gps.lon,2)}`:"")+(P.gpsDT?` · Korrektur ${P.gpsDT>0?"+":"−"}${Math.abs(P.gpsDT)} °C`:""),false)
+    +P.places.map(pl=>row(pl.id,pl.name,(pl.sub?pl.sub+" · ":"")+fmt(pl.lat,3)+", "+fmt(pl.lon,3)+(pl.dT?` · Korrektur ${pl.dT>0?"+":"−"}${Math.abs(pl.dT)} °C`:""),true)).join("");
 }
-const choose=id=>{P.active=id;savePlaces();$("locMsg").textContent="";load()};
+const choose=id=>{P.active=id;savePlaces();showDT(placeDT());$("locMsg").textContent="";load()};
 
 // Jeder Aufruf bekommt eine Nummer; ein überholter (Ort gewechselt) verwirft sein Ergebnis
 let reqId=0;
@@ -638,8 +647,8 @@ $("loc").addEventListener("submit",e=>{e.preventDefault();
   $("lat").value=$("lon").value=$("cName").value="";$("loc").parentElement.open=false;choose(pl.id)});
 let loadedAt=0;document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&Date.now()-loadedAt>3600e3)load()});
 const showDT=v=>{$("dt").value=v>0?"+"+v:String(v)};
-const setDT=v=>{v=clamp(v,-9,9);showDT(v);try{localStorage.setItem("toad-dt",String(v))}catch(e){}writeHash();compute()};
-$("dt").addEventListener("input",()=>{try{localStorage.setItem("toad-dt",String(getDT()))}catch(e){}writeHash();compute()});
+const setDT=v=>{v=clamp(v,-9,9);showDT(v);storeDT(v);renderPlaces();writeHash();compute()};
+$("dt").addEventListener("input",()=>{storeDT(getDT());writeHash();compute()});
 $("dt").addEventListener("change",()=>setDT(getDT()));
 $("dt").addEventListener("keydown",e=>{if(e.key==="ArrowUp"||e.key==="ArrowDown"){e.preventDefault();setDT(getDT()+(e.key==="ArrowUp"?1:-1))}});
 $("dtUp").addEventListener("click",()=>setDT(getDT()+1));
@@ -656,7 +665,8 @@ function fromHash(){
 }
 function applySettings(o){
   P.active=o.lat!==undefined?addPlace(o.name||"Ort aus Link","Aus Link",o.lat,o.lon).id:"gps";savePlaces();
-  if(o.dt!==undefined){showDT(o.dt);try{localStorage.setItem("toad-dt",String(o.dt))}catch(e){}}
+  if(o.dt!==undefined)storeDT(o.dt);
+  showDT(placeDT());
 }
 function writeHash(){
   const p=new URLSearchParams(),pl=activePlace(),dt=getDT();
@@ -673,7 +683,7 @@ function writeHash(){
 const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
 {const h=fromHash();
  if(h)applySettings(h);
- else try{showDT(Math.round(clamp(parseFloat(localStorage.getItem("toad-dt"))||0,-9,9)))}catch(e){}}
+ else showDT(placeDT());}
 addEventListener("hashchange",()=>{const h=fromHash();if(!h)return;const before=P.active;applySettings(h);if(P.active!==before)load();else{writeHash();compute()}});
 if(typeof fetch!=="undefined"&&typeof document!=="undefined")load();
 
