@@ -24,7 +24,7 @@ Ground temperature on site can differ a lot from the forecast grid: a damp hollo
 
 ### How sure is the forecast?
 
-- **Lead time:** tonight and tomorrow are reliable, days 3–5 fairly certain, and from day 6 on only a trend. Later bars are drawn paler, and the table marks those nights *Tendenz*.
+- **Lead time:** tonight and tomorrow are reliable, days 3–5 fairly certain, and days 6–7 only a trend. Those bars are drawn paler, and the table marks those nights *Tendenz*. Nothing further out is shown.
 - **Ensemble:** the page also loads the 40 runs of the DWD ensemble (ICON-EPS, via Open-Meteo's ensemble API) and scores each run on its own. The column *Chance ≥ mittel* shows the share of runs that give at least a moderate migration. Hover over it to see the range (10th–90th percentile). The ensemble covers about a week.
 
 ### Own observations (calibration)

@@ -443,7 +443,8 @@ function compute(){
   const dT=getDT(),all=applySeason(nights(raw,dT,sun));allN=all;
   // „Heute Nacht“ wechselt erst um 5 Uhr morgens: um 1 Uhr nachts gilt noch die laufende Nacht.
   const nowU=Date.now()/1000,today=local(nowU-5*3600).date,yday=local(nowU-29*3600).date;
-  data=all.filter(n=>n.date>=today);
+  // Heute plus sechs Nächte: die letzten beiden sind nur noch eine Tendenz, weiter hinaus sagt die Vorhersage nichts mehr.
+  data=all.filter(n=>n.date>=today).slice(0,7);
   yest=all.find(n=>n.date===yday)||null;
   view=yest?[yest,...data]:data.slice();tIdx=yest?1:0;
   if(sel<0||sel>=view.length)sel=tIdx;
@@ -665,7 +666,7 @@ async function load(){
   showWhere(loc.label);
   $("status").textContent="Lade Wetterdaten …";
   const u="https://api.open-meteo.com/v1/forecast?latitude="+loc.lat+"&longitude="+loc.lon+
-    "&hourly=temperature_2m,relative_humidity_2m,precipitation,soil_temperature_0cm&daily=sunset&timezone=GMT&timeformat=unixtime&forecast_days=15&past_days=31";
+    "&hourly=temperature_2m,relative_humidity_2m,precipitation,soil_temperature_0cm&daily=sunset&timezone=GMT&timeformat=unixtime&forecast_days=8&past_days=31";
   // Ensemble (ICON-EPS, 40 Läufe) nebenher; fehlt es, bleibt die Spalte leer
   const ue="https://ensemble-api.open-meteo.com/v1/ensemble?latitude="+loc.lat+"&longitude="+loc.lon+
     "&hourly=temperature_2m,relative_humidity_2m,precipitation&models=icon_seamless&timezone=GMT&timeformat=unixtime&forecast_days=8&past_days=3";
