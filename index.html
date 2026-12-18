@@ -257,7 +257,7 @@ form.oadd button{min-height:44px;padding:8px 16px;border-radius:8px;border:0;bac
   <div class="tip" id="obsTip"></div>
   <p class="why" id="obsSeason" style="margin:0 0 12px"></p>
   <div class="scroll" id="obsWrap"><table id="obsTbl">
-    <thead><tr><th>Nacht</th><th>Ort</th><th>Beobachtet</th><th>Prognose</th><th>Abend °C</th><th>Feuchte %</th><th>Passt?</th><th></th></tr></thead>
+    <thead><tr><th>Nacht</th><th>Ort</th><th>Beobachtet</th><th>Prognose</th><th>Abend °C</th><th>Feuchte %</th><th>Stimmt?</th><th></th></tr></thead>
     <tbody id="obsRows"></tbody>
   </table></div>
   <p class="why">So lässt sich prüfen, ob das Modell an deinem Ort stimmt: eintragen, wie viele Kröten unterwegs waren (keine, wenige, viele, sehr viele). Das geht oben im Kasten für die letzte Nacht und ab zwei Stunden nach Sonnenuntergang für die laufende Nacht, in der Tabelle „Nacht für Nacht“ und hier mit „Nachtragen“ für bis zu 30 Nächte zurück, jeweils für den gewählten Ort. Gespeichert werden die Wetterwerte und die Punktzahl dieser Nacht, mit der eingestellten Bodentemperatur-Korrektur. „Passt“, wenn die Stufe der Prognose (kaum, gering, mittel, stark) der Beobachtung entspricht. Die Prognose in der Liste ist mit den jetzigen Einstellungen des Orts gerechnet (Korrektur, Saisonstart); so zeigt sich, ob eine geänderte Korrektur mehr Nächte trifft. </p>
@@ -553,13 +553,15 @@ function renderObs(){
   $("obsCsv").hidden=$("obsWrap").hidden=!O.length;
   if(!O.length){$("obsSum").textContent="Noch keine Beobachtungen.";return}
   const sc=O.map(nowScore),d=O.map((r,i)=>level(sc[i])-r.obs),ok=d.filter(x=>x===0).length,hi=d.filter(x=>x>0).length,lo=d.filter(x=>x<0).length;
-  $("obsSum").textContent=`${O.length} ${O.length===1?"Nacht":"Nächte"}: ${ok} passen, Modell ${hi}× zu hoch, ${lo}× zu niedrig.`;
+  const N=k=>k===1?"einer Nacht":k+" Nächten",miss=(O.length===1?[hi?"Sie hat mehr Kröten erwartet, als du gesehen hast.":lo?"Es waren mehr Kröten unterwegs, als sie erwartet hat.":""]:[hi?`In ${N(hi)} hat sie mehr Kröten erwartet, als du gesehen hast.`:"",lo?`In ${N(lo)} waren mehr Kröten unterwegs, als sie erwartet hat.`:""]).filter(Boolean).join(" ");
+  $("obsSum").textContent=`${O.length===1?"Eine Nacht":O.length+" Nächte"} beobachtet. `+(ok===O.length?(O.length===1?"Die Vorhersage hat gestimmt.":"Die Vorhersage hat jedes Mal gestimmt.")
+    :ok?`Die Vorhersage hat ${ok===1?"einmal":ok+"-mal"} gestimmt. ${miss}`:`Die Vorhersage hat ${O.length===1?"nicht":"kein einziges Mal"} gestimmt. ${miss}`);
   const sug=suggestDT();
   $("obsTip").innerHTML=sug?`<b>Vorschlag aus ${sug.n} Beobachtungen hier:</b> Bodentemperatur-Korrektur ${sug.best>0?"+":sug.best<0?"−":""}${Math.abs(sug.best)} °C statt ${sug.cur>0?"+":sug.cur<0?"−":""}${Math.abs(sug.cur)} °C. Dann passen ${sug.okB} statt ${sug.okC} Nächte.${sug.n<15?" Noch wenige Daten, der Vorschlag kann sich ändern.":""}<br><button class="ibtn" type="button" id="sugBtn" data-v="${sug.best}">Übernehmen</button>`:"";
   const st=seasonStarts(curLoc),ys=Object.keys(st).sort().reverse();
   $("obsSeason").innerHTML=!curLoc?"":ys.length?`<b>Saisonstart an diesem Ort:</b> `+ys.map(y=>{const [,m,dd]=st[y].split("-").map(Number);return `${y}: ${dd}.${m}.`}).join(" · "):"<b>Saisonstart:</b> noch keiner erfasst. Die erste Beobachtung eines Jahres mit Kröten (ab „wenige“, Januar bis Mai) wird als Saisonstart gespeichert.";
   $("obsRows").innerHTML=O.map((r,i)=>{const L=level(sc[i]),x=L-r.obs,[y,m,dd]=r.date.split("-").map(Number);
-    return `<tr><td>${lab({y,m,d:dd})}${y!==new Date().getFullYear()?" "+y:""}</td><td>${esc(r.place)}</td><td><select class="osel" data-oi="${i}" aria-label="Beobachtung ändern">${OBS.map((t,v)=>`<option value="${v}"${r.obs===v?" selected":""}>${t}</option>`).join("")}</select></td><td><span class="dot" style="background:${col(L)}"></span>${sc[i]} (${LV[L].split(" ")[0]})</td><td>${fmt(r.eve)}</td><td>${fmt(r.hum,0)}</td><td>${x===0?OK:NO} ${x===0?"passt":x>0?"zu hoch":"zu niedrig"}</td><td><button type="button" data-delobs="${i}" aria-label="Eintrag löschen">×</button></td></tr>`}).join("");
+    return `<tr><td>${lab({y,m,d:dd})}${y!==new Date().getFullYear()?" "+y:""}</td><td>${esc(r.place)}</td><td><select class="osel" data-oi="${i}" aria-label="Beobachtung ändern">${OBS.map((t,v)=>`<option value="${v}"${r.obs===v?" selected":""}>${t}</option>`).join("")}</select></td><td><span class="dot" style="background:${col(L)}"></span>${sc[i]} (${LV[L].split(" ")[0]})</td><td>${fmt(r.eve)}</td><td>${fmt(r.hum,0)}</td><td>${x===0?OK:NO} ${x===0?"stimmt":x>0?"mehr erwartet":"weniger erwartet"}</td><td><button type="button" data-delobs="${i}" aria-label="Eintrag löschen">×</button></td></tr>`}).join("");
 }
 // Punktzahl einer gespeicherten Nacht neu rechnen: mit Korrektur dl statt der damaligen und der heutigen Saison-Logik
 function rescore(r,dl,st){
