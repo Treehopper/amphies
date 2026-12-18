@@ -238,7 +238,10 @@ h2.t{font-size:28px;margin-bottom:12px}
 .osel{min-height:36px;padding:4px 6px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font-size:14px}
 form.oadd{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;margin:0 0 14px}
 form.oadd label{display:flex;flex-direction:column;font-size:13px;color:var(--mute)}
-form.oadd input,form.oadd select{min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+/* Datum und Auswahl gleich hoch: eigene Höhe statt der Browser-Vorgabe, Pfeil der Auswahl selbst gezeichnet */
+form.oadd input,form.oadd select{-webkit-appearance:none;appearance:none;box-sizing:border-box;height:44px;margin:4px 0 0;padding:0 10px;font:inherit;font-size:16px;line-height:normal;border:1px solid var(--line);border-radius:8px;background-color:var(--card);color:var(--ink)}
+form.oadd input::-webkit-date-and-time-value{text-align:left;margin:0}
+form.oadd select{padding-right:32px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23888' stroke-width='2'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center}
 form.oadd button{min-height:44px;padding:8px 16px;border-radius:8px;border:0;background:var(--ink);color:var(--bg);font-weight:600;cursor:pointer}
 #oMsg:empty{display:none}
 </style>
