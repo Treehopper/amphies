@@ -29,7 +29,7 @@ Ground temperature on site can differ a lot from the forecast grid: a damp hollo
 
 ### Own observations (calibration)
 
-The morning after, tap *gestern* in the bar strip and record how many toads were out: *keine*, *wenige*, *viele* or *sehr viele* (none, few, many, a lot). You can record tonight as well. The page stores the night's weather values and score, including the current soil temperature correction. Under **Eigene Beobachtungen** it compares each record with the forecast level (kaum, gering, mittel, stark) and counts how often the model was right, too high or too low. You can download the records as CSV. They stay on the device; on the iPhone, Safari and the installed app have separate storage.
+Record how many toads were out: *keine*, *wenige*, *viele* or *sehr viele* (none, few, many, a lot). You can do this in the forecast box for last night, and for tonight starting two hours after sunset. You can also use the *Beobachtet* column of the night table, or back-fill up to about 30 past nights with *Nachtragen* (the page loads 31 past days for this). Entries can be changed or deleted in the list. The page stores the night's weather values and score, including the current soil temperature correction. Under **Eigene Beobachtungen** it compares each record with the forecast level (kaum, gering, mittel, stark) and counts how often the model was right, too high or too low. You can download the records as CSV. They stay on the device; on the iPhone, Safari and the installed app have separate storage.
 
 ### Install as an app
 

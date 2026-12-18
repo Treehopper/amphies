@@ -218,7 +218,7 @@ h2.t{font-size:28px;margin-bottom:12px}
 <section class="band" style="padding-top:0">
   <h2 class="t">Nacht für Nacht</h2>
   <div class="scroll"><table>
-    <thead><tr><th>Nacht</th><th>Sonnen&shy;untergang</th><th>Abend °C</th><th>Min. °C</th><th>Regen mm</th><th>Feuchte %</th><th>Boden °C</th><th>Wetter</th><th>Prognose</th><th>Chance ≥ mittel</th></tr></thead>
+    <thead><tr><th>Nacht</th><th>Sonnen&shy;untergang</th><th>Abend °C</th><th>Min. °C</th><th>Regen mm</th><th>Feuchte %</th><th>Boden °C</th><th>Wetter</th><th>Prognose</th><th>Chance ≥ mittel</th><th>Beobachtet</th></tr></thead>
     <tbody id="rows"></tbody>
   </table></div>
   <p class="why">Die Wanderung beginnt kurz vor Sonnenuntergang, deshalb richten sich die Zeitfenster danach. Abend = Durchschnitt der vier Stunden ab einer Stunde vor Sonnenuntergang. Min. = tiefste Temperatur, Regen = Regenmenge insgesamt, beide über neun Stunden ab einer Stunde vor Sonnenuntergang. Die erste, blasse Zeile ist die vergangene Nacht zum Vergleich. „Wetter“ ist die Eignung ohne Jahreszeit, „Prognose“ mit Saisonfaktor. „Chance ≥ mittel“: Anteil der 40 Läufe des DWD-Ensembles (ICON-EPS), die mindestens eine mittlere Wanderung ergeben; reicht etwa eine Woche weit. Ab dem dritten Tag wird die Vorhersage unsicherer, ab dem sechsten ist sie nur noch eine Tendenz.</p>
@@ -229,15 +229,27 @@ h2.t{font-size:28px;margin-bottom:12px}
 #obsTbl td:last-child{width:44px;padding:0}
 #obsTbl td:last-child button{border:0;background:none;color:var(--mute);font-size:20px;width:44px;height:40px;cursor:pointer}
 .sumline{font-weight:600;margin:0 0 10px}
+.osel{min-height:36px;padding:4px 6px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font-size:14px}
+form.oadd{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;margin:0 0 14px}
+form.oadd label{display:flex;flex-direction:column;font-size:13px;color:var(--mute)}
+form.oadd input,form.oadd select{min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+form.oadd button{min-height:44px;padding:8px 16px;border-radius:8px;border:0;background:var(--ink);color:var(--bg);font-weight:600;cursor:pointer}
+#oMsg:empty{display:none}
 </style>
 <section class="band" style="padding-top:0" id="obsSec">
   <div class="obsh"><h2 class="t">Eigene Beobachtungen</h2><button class="ibtn" type="button" id="obsCsv" style="margin:0 0 12px">Als CSV herunterladen</button></div>
+  <form class="oadd" id="obsAdd">
+    <label>Nacht vom<input type="date" id="oDate" required></label>
+    <label>Kröten unterwegs<select id="oVal"><option value="0">keine</option><option value="1">wenige</option><option value="2">viele</option><option value="3">sehr viele</option></select></label>
+    <button type="submit">Nachtragen</button>
+  </form>
+  <p class="status" id="oMsg" role="status" style="margin:-6px 0 12px"></p>
   <p class="sumline" id="obsSum"></p>
   <div class="scroll" id="obsWrap"><table id="obsTbl">
     <thead><tr><th>Nacht</th><th>Ort</th><th>Beobachtet</th><th>Prognose</th><th>Abend °C</th><th>Feuchte %</th><th>Passt?</th><th></th></tr></thead>
     <tbody id="obsRows"></tbody>
   </table></div>
-  <p class="why">So lässt sich prüfen, ob das Modell an deinem Ort stimmt: Am Morgen danach in der Leiste oben auf „gestern“ tippen und eintragen, wie viele Kröten unterwegs waren (keine, wenige, viele, sehr viele). Gespeichert werden die Wetterwerte und die Punktzahl dieser Nacht, mit der eingestellten Bodentemperatur-Korrektur. „Passt“, wenn die Stufe der Prognose (kaum, gering, mittel, stark) der Beobachtung entspricht. Die Einträge bleiben nur auf diesem Gerät, auf dem iPhone getrennt zwischen Safari und der App.</p>
+  <p class="why">So lässt sich prüfen, ob das Modell an deinem Ort stimmt: eintragen, wie viele Kröten unterwegs waren (keine, wenige, viele, sehr viele). Das geht oben im Kasten für die letzte Nacht und ab zwei Stunden nach Sonnenuntergang für die laufende Nacht, in der Tabelle „Nacht für Nacht“ und hier mit „Nachtragen“ für bis zu 30 Nächte zurück, jeweils für den gewählten Ort. Gespeichert werden die Wetterwerte und die Punktzahl dieser Nacht, mit der eingestellten Bodentemperatur-Korrektur. „Passt“, wenn die Stufe der Prognose (kaum, gering, mittel, stark) der Beobachtung entspricht. Die Einträge bleiben nur auf diesem Gerät, auf dem iPhone getrennt zwischen Safari und der App.</p>
 </section>
 
 <style>
@@ -411,19 +423,19 @@ const ACT=["Entwarnung: kaum Kröten unterwegs, keine besondere Vorsicht nötig.
   "Wenig los. Einzelne Tiere sind möglich, an den Laichgewässern aufmerksam fahren.",
   "Vorsicht: Kröten unterwegs. Langsam fahren und auf die Straße achten.",
   "Achtung, starke Wanderung! Am Waldrand und an Teichen nur im Schritttempo fahren, viele Kröten auf der Straße."];
-let lastNB=0,sun=[],data=[],view=[],tIdx=0,sel=-1,yest=null,raw=null,stamp="",ens=null,EP={},curLoc=null;
+let lastNB=0,sun=[],data=[],view=[],tIdx=0,sel=-1,yest=null,raw=null,stamp="",ens=null,EP={},curLoc=null,allN=[];
 const getDT=()=>{const v=parseInt(String($("dt").value).replace("−","-"),10);return Number.isFinite(v)?clamp(v,-9,9):0};
 const SOILTXT="Tipp: Entscheidend ist die Temperatur am Boden, und die weicht vor Ort oft vom Modell ab. Abends vor Ort am Boden messen und die Differenz zur Modell-Bodentemperatur als Korrektur eintragen.";
 function compute(){
   if(!raw)return;
-  const dT=getDT(),all=nights(raw,dT,sun);
+  const dT=getDT(),all=nights(raw,dT,sun);allN=all;
   // „Heute Nacht“ wechselt erst um 5 Uhr morgens: um 1 Uhr nachts gilt noch die laufende Nacht.
   const nowU=Date.now()/1000,today=local(nowU-5*3600).date,yday=local(nowU-29*3600).date;
   data=all.filter(n=>n.date>=today);
   yest=all.find(n=>n.date===yday)||null;
   view=yest?[yest,...data]:data.slice();tIdx=yest?1:0;
   if(sel<0||sel>=view.length)sel=tIdx;
-  EP=ensemble(dT);
+  EP=ensemble(dT);obsRange();
   const t0=data[0],ms=t0&&Number.isFinite(t0.soil)?t0.soil-dT:NaN;
   $("soilHint").textContent=SOILTXT+(Number.isFinite(ms)?` Modell-Boden heute Abend (${t0.from}–${t0.to} Uhr): ${fmt(ms)} °C.`:"");
   $("status").textContent=stamp+(dT?` · Bodentemperatur korrigiert um ${dT>0?"+":"−"}${Math.abs(dT)} °C`:"");
@@ -444,6 +456,10 @@ function ensemble(dT){
 // Sicherheit nach Vorlauf: k = Nächte ab heute (0 = heute Nacht)
 const conf=k=>k<=1?0:k<=4?1:2;
 const CONF=["verlässlich","ziemlich sicher","nur eine Tendenz, kann sich noch deutlich ändern"];
+// Beobachtung eintragen: vergangene Nächte immer, die laufende erst zwei Stunden nach Sonnenuntergang
+const OBS_AFTER=2*3600;
+const canObs=n=>!!curLoc&&n.date<=local(Date.now()/1000-5*3600).date&&Date.now()/1000>=n.sunsetU+OBS_AFTER;
+const obsSelect=(n,attr)=>{const ob=findObs(n.date);return `<select class="osel" ${attr} aria-label="Beobachtung ${lab(n)}"><option value="">–</option>${OBS.map((t,v)=>`<option value="${v}"${ob&&ob.obs===v?" selected":""}>${t}</option>`).join("")}</select>`};
 
 function render(){
   if(!data.length)return;
@@ -453,7 +469,7 @@ function render(){
   $("bars").innerHTML=view.slice(0,nB).map((n,i)=>{const s=score(n),cls=(i===tIdx?"today":(yest&&i===0)?"past":"")+(i>tIdx?" c"+conf(i-tIdx):"");
     return `<button class="bar ${cls}" data-i="${i}" aria-pressed="${i===sel}" title="${tag(i)||lab(n)}: ${s}"><i style="height:calc((100% - 36px) * ${Math.max(2,s)/100});background:${col(level(s))}"></i><span>${lab(n).split(" ")[0]}</span><small>${tag(i)}</small></button>`}).join("");
   $("rows").innerHTML=view.map((n,i)=>{const s=score(n),cls=[i===sel?"sel":"",(yest&&i===0)?"past":""].join(" ");
-    return `<tr class="${cls}"><td>${i===tIdx?"Heute":(yest&&i===0)?"Gestern":lab(n)+(conf(i-tIdx)===2?" <small style=\"color:var(--mute)\">Tendenz</small>":"")}</td><td>${n.sunset||"–"}</td><td>${fmt(n.eve)}</td><td>${fmt(n.tmin)}</td><td>${fmt(n.rain)}</td><td>${fmt(n.hum,0)}</td><td>${fmt(n.soil)}</td><td>${n.weather}</td><td><span class="dot" style="background:${col(level(s))}"></span>${s}</td><td>${EP[n.date]?`<span title="Spanne ${EP[n.date].lo}–${EP[n.date].hi} Punkte">${Math.round(100*EP[n.date].hit/EP[n.date].n)} %</span>`:"–"}</td></tr>`}).join("");
+    return `<tr class="${cls}"><td>${i===tIdx?"Heute":(yest&&i===0)?"Gestern":lab(n)+(conf(i-tIdx)===2?" <small style=\"color:var(--mute)\">Tendenz</small>":"")}</td><td>${n.sunset||"–"}</td><td>${fmt(n.eve)}</td><td>${fmt(n.tmin)}</td><td>${fmt(n.rain)}</td><td>${fmt(n.hum,0)}</td><td>${fmt(n.soil)}</td><td>${n.weather}</td><td><span class="dot" style="background:${col(level(s))}"></span>${s}</td><td>${EP[n.date]?`<span title="Spanne ${EP[n.date].lo}–${EP[n.date].hi} Punkte">${Math.round(100*EP[n.date].hit/EP[n.date].n)} %</span>`:"–"}</td><td>${canObs(n)?obsSelect(n,`data-od="${n.date}"`):""}</td></tr>`}).join("");
   const n=view[sel],s=score(n);
   $("hDate").textContent=sel===tIdx?"Heute Nacht":(yest&&sel===0)?"Letzte Nacht ("+lab(n)+")":"Nacht ab "+lab(n);
   $("hScore").textContent=s+" / 100";
@@ -469,8 +485,8 @@ function render(){
   $("hNote").textContent=n.season<.5&&n.weather>=40?`Das Wetter allein läge bei ${n.weather} / 100.`:"";
   const k=sel-tIdx,e=EP[n.date];
   $("hConf").textContent=k<0?"":`Vorhersage ${k===0?"für heute Nacht":k===1?"für morgen":"in "+k+" Tagen"}: ${CONF[conf(k)]}.`+(e?` In ${e.hit} von ${e.n} Läufen des Ensembles mindestens mittlere Wanderung (Spanne ${e.lo}–${e.hi} Punkte).`:"");
-  const ob=k<=0&&curLoc?findObs(n.date):null;
-  $("hObs").innerHTML=k<=0&&curLoc?`<b>${k<0?"Beobachtet letzte Nacht:":"Beobachtet heute Nacht:"}</b>`+OBS.map((t,v)=>`<button type="button" data-obs="${v}" aria-pressed="${!!ob&&ob.obs===v}">${t}</button>`).join(""):"";
+  const ob=canObs(n)?findObs(n.date):null;
+  $("hObs").innerHTML=canObs(n)?`<b>${k<0?"Beobachtet letzte Nacht:":"Beobachtet heute Nacht:"}</b>`+OBS.map((t,v)=>`<button type="button" data-obs="${v}" aria-pressed="${!!ob&&ob.obs===v}">${t}</button>`).join(""):"";
 }
 if(typeof ResizeObserver!=="undefined")new ResizeObserver(()=>{if(view.length&&Math.min(view.length,Math.max(6,Math.floor($("bars").clientWidth/38)))!==lastNB)render()}).observe($("bars"));
 $("bars").addEventListener("click",e=>{const b=e.target.closest(".bar");if(b){sel=+b.dataset.i;render()}});
@@ -482,11 +498,22 @@ let O=[];try{const o=JSON.parse(localStorage.getItem(OKEY)||"[]");if(Array.isArr
 const saveObs=()=>{try{localStorage.setItem(OKEY,JSON.stringify(O))}catch(e){}};
 const near=(r,l)=>r.lat.toFixed(2)===l.lat.toFixed(2)&&r.lon.toFixed(2)===l.lon.toFixed(2);
 const findObs=date=>O.find(r=>r.date===date&&near(r,curLoc));
+// v = 0–3 oder null (Eintrag entfernen); speichert die Werte der Nacht mit der aktuellen Korrektur
+function setObs(n,v){
+  const old=findObs(n.date);O=O.filter(r=>r!==old);
+  if(v!=null)O.push({date:n.date,place:curLoc.label==="Aktueller Standort"||curLoc.label==="Letzter bekannter Standort"?"GPS":curLoc.label,lat:curLoc.lat,lon:curLoc.lon,obs:v,score:score(n),weather:n.weather,eve:+n.eve.toFixed(1),tmin:+n.tmin.toFixed(1),rain:+n.rain.toFixed(1),hum:Math.round(n.hum),dT:getDT()});
+  O.sort((a,b)=>a.date<b.date?1:-1);saveObs();render();renderObs();
+}
 $("hObs").addEventListener("click",e=>{const b=e.target.closest("[data-obs]");if(!b||!curLoc)return;
-  const n=view[sel],v=+b.dataset.obs,old=findObs(n.date);
-  O=O.filter(r=>r!==old);
-  if(!old||old.obs!==v)O.push({date:n.date,place:curLoc.label==="Aktueller Standort"||curLoc.label==="Letzter bekannter Standort"?"GPS":curLoc.label,lat:curLoc.lat,lon:curLoc.lon,obs:v,score:score(n),weather:n.weather,eve:+n.eve.toFixed(1),tmin:+n.tmin.toFixed(1),rain:+n.rain.toFixed(1),hum:Math.round(n.hum),dT:getDT()});
-  O.sort((a,b)=>a.date<b.date?1:-1);saveObs();render();renderObs()});
+  const n=view[sel],v=+b.dataset.obs,old=findObs(n.date);setObs(n,old&&old.obs===v?null:v)});
+$("rows").addEventListener("change",e=>{const t=e.target.closest("[data-od]");if(!t)return;
+  const n=allN.find(x=>x.date===t.dataset.od);if(n)setObs(n,t.value===""?null:+t.value)});
+$("obsAdd").addEventListener("submit",e=>{e.preventDefault();
+  const n=allN.find(x=>x.date===$("oDate").value);
+  if(!curLoc||!n||!canObs(n)){$("oMsg").textContent="Für diese Nacht gibt es keine Wetterdaten am gewählten Ort (bis zu 30 Nächte zurück, die laufende erst zwei Stunden nach Sonnenuntergang).";return}
+  $("oMsg").textContent=findObs(n.date)?"Eintrag für "+lab(n)+" ersetzt":"Eingetragen für "+lab(n);setObs(n,+$("oVal").value)});
+// Datumsfeld auf die Nächte begrenzen, für die Daten da sind
+function obsRange(){const ok=allN.filter(canObs);if(!ok.length)return;$("oDate").min=ok[0].date;$("oDate").max=ok[ok.length-1].date;if(!$("oDate").value)$("oDate").value=ok[ok.length-1].date}
 function renderObs(){
   $("obsCsv").hidden=$("obsWrap").hidden=!O.length;
   if(!O.length){$("obsSum").textContent="Noch keine Beobachtungen.";return}
@@ -495,8 +522,9 @@ function renderObs(){
     +(O.length>=5&&lo>=2*Math.max(1,hi)&&lo>ok?" Das Modell unterschätzt hier meist: Bodentemperatur-Korrektur etwas erhöhen.":"")
     +(O.length>=5&&hi>=2*Math.max(1,lo)&&hi>ok?" Das Modell überschätzt hier meist: Bodentemperatur-Korrektur etwas senken.":"");
   $("obsRows").innerHTML=O.map((r,i)=>{const L=level(r.score),x=L-r.obs,[y,m,dd]=r.date.split("-").map(Number);
-    return `<tr><td>${lab({y,m,d:dd})}</td><td>${esc(r.place)}</td><td>${OBS[r.obs]}</td><td><span class="dot" style="background:${col(L)}"></span>${r.score} (${LV[L].split(" ")[0]})</td><td>${fmt(r.eve)}</td><td>${fmt(r.hum,0)}</td><td>${x===0?OK:NO} ${x===0?"passt":x>0?"zu hoch":"zu niedrig"}</td><td><button type="button" data-delobs="${i}" aria-label="Eintrag löschen">×</button></td></tr>`}).join("");
+    return `<tr><td>${lab({y,m,d:dd})}</td><td>${esc(r.place)}</td><td><select class="osel" data-oi="${i}" aria-label="Beobachtung ändern">${OBS.map((t,v)=>`<option value="${v}"${r.obs===v?" selected":""}>${t}</option>`).join("")}</select></td><td><span class="dot" style="background:${col(L)}"></span>${r.score} (${LV[L].split(" ")[0]})</td><td>${fmt(r.eve)}</td><td>${fmt(r.hum,0)}</td><td>${x===0?OK:NO} ${x===0?"passt":x>0?"zu hoch":"zu niedrig"}</td><td><button type="button" data-delobs="${i}" aria-label="Eintrag löschen">×</button></td></tr>`}).join("");
 }
+$("obsRows").addEventListener("change",e=>{const t=e.target.closest("[data-oi]");if(!t)return;O[+t.dataset.oi].obs=+t.value;saveObs();renderObs();render()});
 $("obsRows").addEventListener("click",e=>{const b=e.target.closest("[data-delobs]");if(!b||!confirm("Diese Beobachtung löschen?"))return;O.splice(+b.dataset.delobs,1);saveObs();renderObs();render()});
 $("obsCsv").addEventListener("click",()=>{
   const h=["datum","ort","breite","laenge","beobachtet","punkte","stufe","wetter","abend_c","min_c","regen_mm","feuchte_pct","korrektur_c"];
@@ -562,7 +590,7 @@ async function load(){
   showWhere(loc.label);
   $("status").textContent="Lade Wetterdaten …";
   const u="https://api.open-meteo.com/v1/forecast?latitude="+loc.lat+"&longitude="+loc.lon+
-    "&hourly=temperature_2m,relative_humidity_2m,precipitation,soil_temperature_0cm&daily=sunset&timezone=GMT&timeformat=unixtime&forecast_days=15&past_days=3";
+    "&hourly=temperature_2m,relative_humidity_2m,precipitation,soil_temperature_0cm&daily=sunset&timezone=GMT&timeformat=unixtime&forecast_days=15&past_days=31";
   // Ensemble (ICON-EPS, 40 Läufe) nebenher; fehlt es, bleibt die Spalte leer
   const ue="https://ensemble-api.open-meteo.com/v1/ensemble?latitude="+loc.lat+"&longitude="+loc.lon+
     "&hourly=temperature_2m,relative_humidity_2m,precipitation&models=icon_seamless&timezone=GMT&timeformat=unixtime&forecast_days=8&past_days=3";
